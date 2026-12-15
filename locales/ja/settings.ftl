@@ -435,6 +435,8 @@ settings-notification-pictures = 送信者の画像を表示
 settings-notification-buttons = 通知のボタン
 settings-badge = アプリアイコンにバッジを表示
 settings-badge-counts = バッジの数
+settings-badge-all-inboxes = すべての受信ボックスのみを数える
+settings-badge-all-inboxes-detail = 「すべての受信ボックスに表示」がオフのアカウントを除きます。
 
 # Settings › Privacy & Security
 
@@ -564,6 +566,9 @@ settings-account-color-detail = このアカウントの表示中、サイドバ
 settings-account-all-inboxes = すべての受信ボックスに表示
 settings-account-all-inboxes-detail = このアカウントの受信ボックスを、ほかのアカウントと一緒にすべての受信ボックスに表示します。オフにすると、メールはこのアカウントの受信ボックスにだけ表示されます。
 settings-account-all-inboxes-last = すべての受信ボックスに残っている唯一のアカウントは外せません。
+settings-account-notify = 新着メールを通知
+settings-account-notify-detail = オフにすると、このアカウントの新着メールは通知されません。スヌーズから戻ったメールは通知されます。
+settings-account-notify-off = 通知の設定で、すべてのアカウントの通知がオフになっています。
 # The group title above signing in again.
 settings-account-sign-in = サインイン
 settings-account-change-servers = サーバを変更

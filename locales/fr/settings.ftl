@@ -440,6 +440,8 @@ settings-notification-pictures = Afficher la photo des expéditeurs
 settings-notification-buttons = Boutons des notifications
 settings-badge = Pastille sur l’icône
 settings-badge-counts = Nombre dans la pastille
+settings-badge-all-inboxes = Compter seulement Toutes les boîtes de réception
+settings-badge-all-inboxes-detail = Sans les comptes dont « Afficher dans Toutes les boîtes de réception » est désactivé.
 
 # Settings › Privacy & Security
 
@@ -573,6 +575,9 @@ settings-account-color-detail = Teinte la sélection dans la barre latérale qua
 settings-account-all-inboxes = Afficher dans Toutes les boîtes de réception
 settings-account-all-inboxes-detail = Sa boîte de réception figure dans Toutes les boîtes de réception avec celles des autres comptes. Désactivé, ses e-mails ne sont que dans sa propre Boîte de réception.
 settings-account-all-inboxes-last = Le seul compte restant dans Toutes les boîtes de réception y reste.
+settings-account-notify = M’avertir des nouveaux messages
+settings-account-notify-detail = Désactivé, les nouveaux messages de ce compte n’envoient pas de notification. Le retour d’un message mis en attente, si.
+settings-account-notify-off = Les notifications sont désactivées pour tous les comptes dans Notifications.
 # The group title above signing in again.
 settings-account-sign-in = Connexion
 settings-account-change-servers = Modifier les serveurs

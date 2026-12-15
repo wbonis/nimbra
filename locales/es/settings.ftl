@@ -440,6 +440,8 @@ settings-notification-pictures = Mostrar fotos de los remitentes
 settings-notification-buttons = Botones de las notificaciones
 settings-badge = Globo en el icono de la app
 settings-badge-counts = Contar en el globo
+settings-badge-all-inboxes = Contar solo Todas las bandejas
+settings-badge-all-inboxes-detail = Sin las cuentas con Mostrar en Todas las bandejas desactivado.
 
 # Settings › Privacy & Security
 
@@ -573,6 +575,9 @@ settings-account-color-detail = Tiñe lo seleccionado en la barra lateral mientr
 settings-account-all-inboxes = Mostrar en Todas las bandejas
 settings-account-all-inboxes-detail = Sus recibidos aparecen en Todas las bandejas junto con los de las demás cuentas. Desactivado, su correo solo está en sus propios Recibidos.
 settings-account-all-inboxes-last = La única cuenta que queda en Todas las bandejas se queda en ella.
+settings-account-notify = Avisarme del correo nuevo
+settings-account-notify-detail = Desactivado, el correo nuevo de esta cuenta no envía notificaciones. El correo pospuesto que vuelve, sí.
+settings-account-notify-off = Las notificaciones están desactivadas para todas las cuentas en Notificaciones.
 # The group title above signing in again.
 settings-account-sign-in = Inicio de sesión
 settings-account-change-servers = Cambiar servidores

@@ -19,6 +19,7 @@ const SWIPES: &str = "swipes";
 const SIDEBAR: &str = "sidebar";
 const APP_ICON: &str = "app_icon";
 const ALL_INBOXES: &str = "all_inboxes";
+const NOTIFY_ACCOUNTS: &str = "notify_accounts";
 
 impl Nimbra {
     /// This Mac's backup file, as bytes.
@@ -29,6 +30,7 @@ impl Nimbra {
             self.sidebar_prefs,
             crate::app_icon::current(),
             &self.all_inboxes,
+            &self.notify_accounts,
         )?;
         backup::export(&self.settings, app)
     }
@@ -75,6 +77,10 @@ impl Nimbra {
         if let Some(all_inboxes) = part.all_inboxes {
             let all_inboxes = all_inboxes.kept_to(&self.account_ids());
             self.set_all_inboxes(all_inboxes, cx);
+        }
+        if let Some(notify) = part.notify_accounts {
+            let notify = notify.kept_to(&self.account_ids());
+            self.keep_notify_accounts(notify, cx);
         }
         cx.refresh_windows();
         cx.notify();
@@ -336,6 +342,7 @@ struct AppPart {
     sidebar: Option<crate::sidebar_prefs::SidebarPrefs>,
     icon: Option<String>,
     all_inboxes: Option<crate::all_inboxes::AllInboxes>,
+    notify_accounts: Option<crate::notify_accounts::NotifyAccounts>,
 }
 
 /// The app's part of a backup, as `backup_file` writes it.
@@ -345,6 +352,7 @@ fn app_values(
     sidebar: crate::sidebar_prefs::SidebarPrefs,
     icon: &str,
     all_inboxes: &crate::all_inboxes::AllInboxes,
+    notify_accounts: &crate::notify_accounts::NotifyAccounts,
 ) -> anyhow::Result<std::collections::BTreeMap<String, serde_json::Value>> {
     let mut app = std::collections::BTreeMap::new();
     app.insert(SHORTCUTS.to_string(), serde_json::to_value(shortcuts)?);
@@ -352,6 +360,10 @@ fn app_values(
     app.insert(SIDEBAR.to_string(), serde_json::to_value(sidebar)?);
     app.insert(APP_ICON.to_string(), icon.into());
     app.insert(ALL_INBOXES.to_string(), serde_json::to_value(all_inboxes)?);
+    app.insert(
+        NOTIFY_ACCOUNTS.to_string(),
+        serde_json::to_value(notify_accounts)?,
+    );
     Ok(app)
 }
 
@@ -370,6 +382,8 @@ fn app_part(app: &std::collections::BTreeMap<String, serde_json::Value>) -> AppP
             .and_then(|icon| icon.as_str())
             .map(str::to_string),
         all_inboxes: value(ALL_INBOXES).and_then(|prefs| serde_json::from_value(prefs).ok()),
+        notify_accounts: value(NOTIFY_ACCOUNTS)
+            .and_then(|prefs| serde_json::from_value(prefs).ok()),
     }
 }
 
@@ -608,8 +622,20 @@ mod tests {
         );
         let all_inboxes = crate::all_inboxes::AllInboxes {
             left_out: vec!["b".into()],
+            badge: true,
         };
-        let app = app_values(&mark_done_on_d(), swipes, sidebar, "night", &all_inboxes).unwrap();
+        let notify_accounts = crate::notify_accounts::NotifyAccounts {
+            quiet: vec!["c".into()],
+        };
+        let app = app_values(
+            &mark_done_on_d(),
+            swipes,
+            sidebar,
+            "night",
+            &all_inboxes,
+            &notify_accounts,
+        )
+        .unwrap();
         assert_eq!(
             app_part(&app),
             AppPart {
@@ -618,6 +644,7 @@ mod tests {
                 sidebar: Some(sidebar),
                 icon: Some("night".into()),
                 all_inboxes: Some(all_inboxes),
+                notify_accounts: Some(notify_accounts),
             }
         );
     }
@@ -629,6 +656,7 @@ mod tests {
             crate::swipe::Swipes::default(),
             crate::sidebar_prefs::SidebarPrefs::default(),
             "night",
+            &Default::default(),
             &Default::default(),
         )
         .unwrap();

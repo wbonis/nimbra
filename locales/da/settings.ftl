@@ -440,6 +440,8 @@ settings-notification-pictures = Vis afsenderbilleder
 settings-notification-buttons = Knapper i notifikationer
 settings-badge = Kendetegn på appsymbol
 settings-badge-counts = Tæl i kendetegn
+settings-badge-all-inboxes = Tæl kun Alle indbakker
+settings-badge-all-inboxes-detail = Uden de konti, hvor Vis i Alle indbakker er slået fra.
 
 # Settings › Privacy & Security
 
@@ -573,6 +575,9 @@ settings-account-color-detail = Farver det valgte i sidebjælken, mens denne kon
 settings-account-all-inboxes = Vis i Alle indbakker
 settings-account-all-inboxes-detail = Dens indbakke vises i Alle indbakker sammen med de andre kontis. Slået fra er dens mail kun i dens egen Indbakke.
 settings-account-all-inboxes-last = Den eneste konto tilbage i Alle indbakker bliver der.
+settings-account-notify = Giv mig besked om ny mail
+settings-account-notify-detail = Slået fra giver ny mail på denne konto ingen notifikation. Udsat mail, der kommer tilbage, gør stadig.
+settings-account-notify-off = Notifikationer er slået fra for alle konti under Notifikationer.
 # The group title above signing in again.
 settings-account-sign-in = Log ind
 settings-account-change-servers = Skift servere
