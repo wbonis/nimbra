@@ -574,6 +574,9 @@ settings-account-nickname = Nome
 settings-account-nickname-detail = Mostrado na barra lateral em vez do endereço. Nunca é enviado.
 settings-account-color = Cor
 settings-account-color-detail = Dá cor ao que está selecionado na barra lateral enquanto esta conta é mostrada.
+settings-account-all-inboxes = Mostrar em Todas as caixas de entrada
+settings-account-all-inboxes-detail = A caixa de entrada desta conta aparece em Todas as caixas de entrada com as das outras contas. Desligado, o correio fica só na sua própria Caixa de entrada.
+settings-account-all-inboxes-last = A única conta que resta em Todas as caixas de entrada fica lá.
 # The group title above signing in again.
 settings-account-sign-in = Início de sessão
 settings-account-change-servers = Alterar servidores

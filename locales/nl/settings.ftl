@@ -574,6 +574,9 @@ settings-account-nickname = Naam
 settings-account-nickname-detail = Staat in de zijbalk in plaats van het adres. Wordt nooit verstuurd.
 settings-account-color = Kleur
 settings-account-color-detail = Kleurt de selectie in de zijbalk zolang dit account getoond wordt.
+settings-account-all-inboxes = Tonen in Alle inboxen
+settings-account-all-inboxes-detail = Zijn inbox staat in Alle inboxen, samen met die van de andere accounts. Uit: zijn mail staat alleen in zijn eigen Inbox.
+settings-account-all-inboxes-last = Het enige account dat nog in Alle inboxen staat, blijft erin.
 # The group title above signing in again.
 settings-account-sign-in = Inloggen
 settings-account-change-servers = Servers wijzigen

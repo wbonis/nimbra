@@ -634,6 +634,9 @@ settings-account-nickname = Název
 settings-account-nickname-detail = Zobrazuje se v postranním panelu místo adresy. Nikdy se neodesílá.
 settings-account-color = Barva
 settings-account-color-detail = Obarví výběr v postranním panelu, když je zobrazen tento účet.
+settings-account-all-inboxes = Zobrazit ve Všechny doručené
+settings-account-all-inboxes-detail = Jeho doručená pošta je ve Všechny doručené spolu s ostatními účty. Vypnuto je jeho pošta jen v jeho vlastní Doručené poště.
+settings-account-all-inboxes-last = Poslední účet ve Všechny doručené v nich zůstává.
 # The group title above signing in again.
 settings-account-sign-in = Přihlášení
 settings-account-change-servers = Změnit servery

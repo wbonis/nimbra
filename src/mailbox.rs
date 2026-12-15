@@ -134,12 +134,8 @@ impl Nimbra {
         {
             return;
         }
-        let accounts: Vec<String> = self
-            .settings
-            .accounts
-            .iter()
-            .map(|a| a.id.clone())
-            .collect();
+        // Not the accounts left out of it: their Inbox would be saved as empty.
+        let accounts: Vec<String> = self.in_all_inboxes().map(|a| a.id.clone()).collect();
         let inbox_record = record(View::Inbox, self.messages_in(View::Inbox));
         for account in accounts {
             let left = |(mail, done): &(&Mail, &bool)| !**done && self.account_of(mail) == account;
@@ -434,7 +430,7 @@ impl Nimbra {
         self.settings
             .accounts
             .iter()
-            .filter(|account| listing::takes_part(view, account.kind() != AccountKind::Gmail))
+            .filter(|account| self.takes_part(view, account))
             .filter_map(|account| {
                 let store = if account.id == self.account_id {
                     self.store.clone()
@@ -1329,7 +1325,8 @@ impl Nimbra {
     /// Shows a thread from a notification ("acct:<account>:<thread>", or a bare id for the
     /// account shown): stays in the inbox on screen if that lists it (All inboxes, a split
     /// tab that takes it, its account's Inbox), else goes to its account's Inbox (All
-    /// inboxes for another account's), and opens it. If the list does not have it yet, it
+    /// inboxes for another account's, unless All inboxes leaves that account out: then
+    /// that account is shown), and opens it. If the list does not have it yet, it
     /// is fetched by its id and put in, and it opens as soon as a listing has it.
     pub(super) fn open_thread(&mut self, id: String, cx: &mut Context<Self>) {
         if self.compose.is_some() {
@@ -1343,6 +1340,10 @@ impl Nimbra {
             Some((account, thread)) => (account.to_string(), thread.to_string()),
             None => (self.account_id.clone(), id),
         };
+        // An account left out of All inboxes is shown on its own, in its Inbox.
+        if account != self.account_id && !self.all_inboxes.includes(&account) {
+            self.switch_account(account.clone(), cx);
+        }
         let shown = account == self.account_id;
         // "more" stands for several new threads: their inbox is the answer.
         let labels = if thread == "more" {
@@ -2348,7 +2349,7 @@ impl Nimbra {
         self.settings
             .accounts
             .iter()
-            .filter(|account| listing::takes_part(view, account.kind() != AccountKind::Gmail))
+            .filter(|account| self.takes_part(view, account))
             // A search of one account (not the one shown) asks only it.
             .filter(|account| {
                 view.base() != View::Search
@@ -2412,12 +2413,11 @@ impl Nimbra {
             self.status = Status::Loading;
             let inbox_record = record(View::Inbox, self.messages_in(View::Inbox));
             // As when Nimbra opens: what was saved picks what to draw until Gmail answers.
-            self.all_inboxes_saved_empty =
-                inbox
-                    && !self.inbox_has_mail()
-                    && self.settings.accounts.iter().all(|account| {
-                        crate::store::Store::saved_empty(&account.id, &inbox_record)
-                    });
+            self.all_inboxes_saved_empty = inbox
+                && !self.inbox_has_mail()
+                && self.in_all_inboxes().all(|account| {
+                    crate::store::Store::saved_empty(&account.id, &inbox_record)
+                });
         }
         let check = self.checks.start(view, &self.query);
         let stops: Vec<_> = accounts
@@ -2639,7 +2639,7 @@ impl Nimbra {
                 .collect();
             self.account_unread.extend(fresh);
             self.all_inboxes_reached =
-                listing.failed == 0 && listing.asked >= self.settings.accounts.len();
+                listing.failed == 0 && listing.asked >= self.in_all_inboxes().count();
         }
         // A late account's next page goes with the others'.
         let mut all_pages = if listing.listed {

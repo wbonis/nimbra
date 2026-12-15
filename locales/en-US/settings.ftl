@@ -587,6 +587,9 @@ settings-account-nickname = Name
 settings-account-nickname-detail = Shown in the sidebar instead of the address. Never sent.
 settings-account-color = Color
 settings-account-color-detail = Tints what is selected in the sidebar while this account is shown.
+settings-account-all-inboxes = Show in All inboxes
+settings-account-all-inboxes-detail = Its inbox is listed in All inboxes with the other accounts'. Off, its mail is only in its own Inbox.
+settings-account-all-inboxes-last = The only account left in All inboxes stays in it.
 # The group title above signing in again.
 settings-account-sign-in = Sign-in
 settings-account-change-servers = Change servers
