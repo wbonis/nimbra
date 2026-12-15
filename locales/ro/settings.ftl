@@ -477,6 +477,8 @@ settings-notification-pictures = Afișează pozele expeditorilor
 settings-notification-buttons = Butoanele notificărilor
 settings-badge = Insignă pe pictograma aplicației
 settings-badge-counts = Numărul din insignă
+settings-badge-all-inboxes = Numără doar Toate inboxurile
+settings-badge-all-inboxes-detail = Fără conturile cu Arată în Toate inboxurile dezactivat.
 
 # Settings › Privacy & Security
 

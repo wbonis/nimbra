@@ -472,6 +472,8 @@ settings-notification-pictures = Vis afsenderbilleder
 settings-notification-buttons = Knapper i notifikationer
 settings-badge = Kendetegn på appsymbol
 settings-badge-counts = Tæl i kendetegn
+settings-badge-all-inboxes = Tæl kun Alle indbakker
+settings-badge-all-inboxes-detail = Uden de konti, hvor Vis i Alle indbakker er slået fra.
 
 # Settings › Privacy & Security
 

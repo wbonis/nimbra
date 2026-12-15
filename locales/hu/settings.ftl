@@ -472,6 +472,8 @@ settings-notification-pictures = Feladók képeinek mutatása
 settings-notification-buttons = Értesítések gombjai
 settings-badge = Jelvény az alkalmazásikonon
 settings-badge-counts = A jelvény számlálója
+settings-badge-all-inboxes = Csak az Összes bejövő számolása
+settings-badge-all-inboxes-detail = Azok a fiókok nélkül, amelyeknél a Megjelenítés az Összes bejövőben ki van kapcsolva.
 
 # Settings › Privacy & Security
 

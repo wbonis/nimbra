@@ -476,6 +476,8 @@ settings-notification-pictures = Mostrar fotos dos remetentes
 settings-notification-buttons = Botões das notificações
 settings-badge = Indicador no ícone do app
 settings-badge-counts = Contagem do indicador
+settings-badge-all-inboxes = Contar só Todas as caixas
+settings-badge-all-inboxes-detail = Sem as contas com Mostrar em Todas as caixas desligado.
 
 # Settings › Privacy & Security
 

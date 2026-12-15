@@ -472,6 +472,8 @@ settings-notification-pictures = Bilder der Absender zeigen
 settings-notification-buttons = Tasten in Mitteilungen
 settings-badge = Kennzeichen am App-Symbol
 settings-badge-counts = Zähler im Kennzeichen
+settings-badge-all-inboxes = Nur „Alle Posteingänge“ zählen
+settings-badge-all-inboxes-detail = Ohne die Konten, bei denen „In ‚Alle Posteingänge‘ zeigen“ aus ist.
 
 # Settings › Privacy & Security
 

@@ -473,6 +473,8 @@ settings-notification-pictures = 顯示寄件人圖片
 settings-notification-buttons = 通知按鈕
 settings-badge = 在 App 圖像上顯示標記
 settings-badge-counts = 標記計數
+settings-badge-all-inboxes = 僅計算所有收件匣
+settings-badge-all-inboxes-detail = 不包括關閉了「在所有收件匣中顯示」的帳號。
 
 # Settings › Privacy & Security
 

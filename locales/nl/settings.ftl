@@ -472,6 +472,8 @@ settings-notification-pictures = Toon foto’s van afzenders
 settings-notification-buttons = Knoppen in meldingen
 settings-badge = Badge op appsymbool
 settings-badge-counts = Aantal in badge
+settings-badge-all-inboxes = Alleen Alle inboxen tellen
+settings-badge-all-inboxes-detail = Zonder de accounts waarbij Tonen in Alle inboxen uit staat.
 
 # Settings › Privacy & Security
 

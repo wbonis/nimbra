@@ -472,6 +472,8 @@ settings-notification-pictures = Gönderen resimlerini göster
 settings-notification-buttons = Bildirim düğmeleri
 settings-badge = Uygulama simgesinde sayı göster
 settings-badge-counts = Sayılan klasörler
+settings-badge-all-inboxes = Yalnızca Tüm gelen kutularını say
+settings-badge-all-inboxes-detail = Tüm gelen kutularında göster ayarı kapalı olan hesaplar hariç.
 
 # Settings › Privacy & Security
 

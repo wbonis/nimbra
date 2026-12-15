@@ -475,6 +475,8 @@ settings-notification-pictures = Shfaq fotot e dërguesve
 settings-notification-buttons = Butonat e njoftimeve
 settings-badge = Numëruesi në ikonën e aplikacionit
 settings-badge-counts = Çfarë numërohet
+settings-badge-all-inboxes = Numëro vetëm Të gjitha kutitë hyrëse
+settings-badge-all-inboxes-detail = Pa llogaritë që e kanë fikur Shfaq te Të gjitha kutitë hyrëse.
 
 # Settings › Privacy & Security
 

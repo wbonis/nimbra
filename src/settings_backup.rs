@@ -608,6 +608,7 @@ mod tests {
         );
         let all_inboxes = crate::all_inboxes::AllInboxes {
             left_out: vec!["b".into()],
+            badge: true,
         };
         let app = app_values(&mark_done_on_d(), swipes, sidebar, "night", &all_inboxes).unwrap();
         assert_eq!(

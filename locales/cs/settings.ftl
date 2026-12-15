@@ -499,6 +499,8 @@ settings-notification-pictures = Zobrazovat obrázky odesílatelů
 settings-notification-buttons = Tlačítka oznámení
 settings-badge = Odznak na ikoně aplikace
 settings-badge-counts = Počty v odznaku
+settings-badge-all-inboxes = Počítat jen Všechny doručené
+settings-badge-all-inboxes-detail = Bez účtů, které mají vypnuté Zobrazit ve Všechny doručené.
 
 # Settings › Privacy & Security
 

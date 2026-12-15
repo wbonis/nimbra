@@ -487,6 +487,8 @@ settings-notification-pictures = Pokazuj zdjęcia nadawców
 settings-notification-buttons = Przyciski powiadomień
 settings-badge = Plakietka na ikonie aplikacji
 settings-badge-counts = Liczby na plakietce
+settings-badge-all-inboxes = Licz tylko Wszystkie odebrane
+settings-badge-all-inboxes-detail = Bez kont, które mają wyłączone Pokaż we Wszystkich odebranych.
 
 # Settings › Privacy & Security
 

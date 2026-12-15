@@ -471,6 +471,8 @@ settings-notification-pictures = 显示发件人头像
 settings-notification-buttons = 通知按钮
 settings-badge = App 图标标记
 settings-badge-counts = 标记计数
+settings-badge-all-inboxes = 仅计算所有收件箱
+settings-badge-all-inboxes-detail = 不包括关闭了“在所有收件箱中显示”的账户。
 
 # Settings › Privacy & Security
 

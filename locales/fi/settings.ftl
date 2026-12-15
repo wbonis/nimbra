@@ -472,6 +472,8 @@ settings-notification-pictures = Näytä lähettäjien kuvat
 settings-notification-buttons = Ilmoitusten painikkeet
 settings-badge = Merkki sovelluksen kuvakkeessa
 settings-badge-counts = Merkin lukumäärä
+settings-badge-all-inboxes = Laske vain Kaikki saapuneet
+settings-badge-all-inboxes-detail = Ilman tilejä, joilla Näytä kohdassa Kaikki saapuneet on pois päältä.
 
 # Settings › Privacy & Security
 

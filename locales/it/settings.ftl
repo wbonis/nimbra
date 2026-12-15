@@ -479,6 +479,8 @@ settings-notification-pictures = Mostra le immagini dei mittenti
 settings-notification-buttons = Pulsanti delle notifiche
 settings-badge = Badge sull’icona dell’app
 settings-badge-counts = Conteggio del badge
+settings-badge-all-inboxes = Conta solo Tutta la posta in arrivo
+settings-badge-all-inboxes-detail = Esclude gli account con Mostra in Tutta la posta in arrivo disattivato.
 
 # Settings › Privacy & Security
 

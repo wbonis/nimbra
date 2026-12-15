@@ -472,6 +472,8 @@ settings-notification-pictures = Afficher la photo des expéditeurs
 settings-notification-buttons = Boutons des notifications
 settings-badge = Pastille sur l’icône
 settings-badge-counts = Nombre dans la pastille
+settings-badge-all-inboxes = Compter seulement Toutes les boîtes de réception
+settings-badge-all-inboxes-detail = Sans les comptes dont « Afficher dans Toutes les boîtes de réception » est désactivé.
 
 # Settings › Privacy & Security
 

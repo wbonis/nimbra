@@ -1,5 +1,5 @@
-//! Which accounts take part in every account's mailboxes, with All inboxes leaving out the
-//! accounts chosen in an account's settings (`all_inboxes.rs`).
+//! The choices on an account's settings page that the desktop app keeps for itself: which
+//! accounts All inboxes lists (`all_inboxes.rs`, with the Dock badge that can follow it).
 
 use super::*;
 
@@ -78,6 +78,18 @@ impl Nimbra {
         self.pending.leave_out(next.left_out.clone());
         cx.background_spawn(async move { crate::all_inboxes::save(&next) })
             .detach();
+        self.update_badge();
         true
+    }
+
+    /// Settings › Notifications › Count only All inboxes: the Dock badge counts only the
+    /// accounts in All inboxes, or every account.
+    pub(super) fn set_badge_follows(&mut self, follows: bool, cx: &mut Context<Self>) {
+        let next = crate::all_inboxes::AllInboxes {
+            badge: follows,
+            ..self.all_inboxes.clone()
+        };
+        self.keep_all_inboxes(next, cx);
+        cx.notify();
     }
 }

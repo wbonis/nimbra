@@ -486,6 +486,8 @@ settings-notification-pictures = Показувати зображення ві�
 settings-notification-buttons = Кнопки сповіщень
 settings-badge = Значок на іконці програми
 settings-badge-counts = Що рахує значок
+settings-badge-all-inboxes = Рахувати лише Усі вхідні
+settings-badge-all-inboxes-detail = Без облікових записів, у яких вимкнено «Показувати в Усіх вхідних».
 
 # Settings › Privacy & Security
 

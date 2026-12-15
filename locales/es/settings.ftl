@@ -472,6 +472,8 @@ settings-notification-pictures = Mostrar fotos de los remitentes
 settings-notification-buttons = Botones de las notificaciones
 settings-badge = Globo en el icono de la app
 settings-badge-counts = Contar en el globo
+settings-badge-all-inboxes = Contar solo Todas las bandejas
+settings-badge-all-inboxes-detail = Sin las cuentas con Mostrar en Todas las bandejas desactivado.
 
 # Settings › Privacy & Security
 

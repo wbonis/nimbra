@@ -483,6 +483,8 @@ settings-notification-pictures = Показывать фото отправит�
 settings-notification-buttons = Кнопки уведомлений
 settings-badge = Наклейка на значке приложения
 settings-badge-counts = Число на наклейке
+settings-badge-all-inboxes = Считать только Все входящие
+settings-badge-all-inboxes-detail = Без аккаунтов, у которых выключено «Показывать во Всех входящих».
 
 # Settings › Privacy & Security
 

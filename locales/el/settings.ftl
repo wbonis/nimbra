@@ -472,6 +472,8 @@ settings-notification-pictures = Εμφάνιση εικόνων αποστολ�
 settings-notification-buttons = Κουμπιά γνωστοποιήσεων
 settings-badge = Σήμα στο εικονίδιο εφαρμογής
 settings-badge-counts = Πλήθος στο σήμα
+settings-badge-all-inboxes = Μέτρηση μόνο των Όλα τα εισερχόμενα
+settings-badge-all-inboxes-detail = Χωρίς τους λογαριασμούς με ανενεργή την Εμφάνιση στα Όλα τα εισερχόμενα.
 
 # Settings › Privacy & Security
 

@@ -486,6 +486,8 @@ settings-notification-pictures = Show sender pictures
 settings-notification-buttons = Notification buttons
 settings-badge = Badge app icon
 settings-badge-counts = Badge counts
+settings-badge-all-inboxes = Count only All inboxes
+settings-badge-all-inboxes-detail = Leaves out the accounts whose Show in All inboxes is off.
 
 # Settings › Privacy & Security
 

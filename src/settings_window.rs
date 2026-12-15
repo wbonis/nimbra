@@ -8004,6 +8004,7 @@ impl SettingsWindow {
             })
             .collect();
         rows.extend([about_row, sound_row, pictures_row, badge_row, counts_row]);
+        rows.extend(self.badge_follows_row(t, badge, cx));
         let mut groups = vec![group(t, None, rows)];
         let accounts: Vec<_> = self
             .owner
@@ -8030,6 +8031,43 @@ impl SettingsWindow {
             buttons,
         ));
         groups
+    }
+
+    /// Count only All inboxes, with several accounts (with one there is no All inboxes).
+    /// Like the count, inert while there is no badge.
+    fn badge_follows_row(
+        &mut self,
+        t: &Theme,
+        badge: bool,
+        cx: &mut Context<Self>,
+    ) -> Option<AnyElement> {
+        let owner = self.owner.read(cx);
+        if owner.settings.accounts.len() < 2 {
+            return None;
+        }
+        let on = owner.all_inboxes.badge;
+        let label = t!("settings-badge-all-inboxes");
+        let detail = t!("settings-badge-all-inboxes-detail");
+        if !badge {
+            return Some(row(
+                t,
+                &label,
+                &detail,
+                switch(t, on).opacity(0.45).cursor_default(),
+            ));
+        }
+        Some(row(
+            t,
+            &label,
+            &detail,
+            switch(t, on)
+                .id("badge-all-inboxes")
+                .stop(self.stops.get("badge-all-inboxes", cx).round(10.5), t)
+                .on_click(cx.listener(move |this, _, _, cx| {
+                    this.owner.update(cx, |n, cx| n.set_badge_follows(!on, cx));
+                    cx.notify();
+                })),
+        ))
     }
 
     fn privacy(&mut self, t: &Theme, cx: &mut Context<Self>) -> Vec<AnyElement> {

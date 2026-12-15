@@ -467,6 +467,8 @@ settings-notification-pictures = 발신자 사진 보기
 settings-notification-buttons = 알림 버튼
 settings-badge = 앱 아이콘에 배지 표시
 settings-badge-counts = 배지 개수
+settings-badge-all-inboxes = 모든 받은 편지함만 세기
+settings-badge-all-inboxes-detail = '모든 받은 편지함에 표시'가 꺼진 계정은 제외합니다.
 
 # Settings › Privacy & Security
 

@@ -472,6 +472,8 @@ settings-notification-pictures = Visa avsändarbilder
 settings-notification-buttons = Knappar i notiser
 settings-badge = Märke på appsymbolen
 settings-badge-counts = Antal i märket
+settings-badge-all-inboxes = Räkna bara Alla inkorgar
+settings-badge-all-inboxes-detail = Utan de konton där Visa i Alla inkorgar är av.
 
 # Settings › Privacy & Security
 

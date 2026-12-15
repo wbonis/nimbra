@@ -467,6 +467,8 @@ settings-notification-pictures = 送信者の画像を表示
 settings-notification-buttons = 通知のボタン
 settings-badge = アプリアイコンにバッジを表示
 settings-badge-counts = バッジの数
+settings-badge-all-inboxes = すべての受信ボックスのみを数える
+settings-badge-all-inboxes-detail = 「すべての受信ボックスに表示」がオフのアカウントを除きます。
 
 # Settings › Privacy & Security
 
