@@ -179,10 +179,9 @@ impl Nimbra {
             .cache
             .get(&View::Inbox)
             .is_some_and(|mails| !mails.is_empty());
-        let elsewhere = self
-            .account_unread
-            .iter()
-            .any(|(id, unread)| *id != self.account_id && *unread > 0);
+        let elsewhere = self.account_unread.iter().any(|(id, unread)| {
+            *id != self.account_id && *unread > 0 && self.all_inboxes.includes(id)
+        });
         here || elsewhere
     }
 

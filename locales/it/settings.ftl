@@ -577,6 +577,9 @@ settings-account-nickname = Nome
 settings-account-nickname-detail = Mostrato nella barra laterale al posto dell’indirizzo. Mai inviato.
 settings-account-color = Colore
 settings-account-color-detail = Colora la selezione nella barra laterale mentre è mostrato questo account.
+settings-account-all-inboxes = Mostra in Tutta la posta in arrivo
+settings-account-all-inboxes-detail = La sua posta in arrivo compare in Tutta la posta in arrivo insieme a quella degli altri account. Disattivato, la sua posta è solo nella sua Posta in arrivo.
+settings-account-all-inboxes-last = L'unico account rimasto in Tutta la posta in arrivo vi resta.
 # The group title above signing in again.
 settings-account-sign-in = Accesso
 settings-account-change-servers = Cambia server

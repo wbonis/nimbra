@@ -570,6 +570,9 @@ settings-account-nickname = Navn
 settings-account-nickname-detail = Vises i sidebjælken i stedet for adressen. Sendes aldrig.
 settings-account-color = Farve
 settings-account-color-detail = Farver det valgte i sidebjælken, mens denne konto vises.
+settings-account-all-inboxes = Vis i Alle indbakker
+settings-account-all-inboxes-detail = Dens indbakke vises i Alle indbakker sammen med de andre kontis. Slået fra er dens mail kun i dens egen Indbakke.
+settings-account-all-inboxes-last = Den eneste konto tilbage i Alle indbakker bliver der.
 # The group title above signing in again.
 settings-account-sign-in = Log ind
 settings-account-change-servers = Skift servere

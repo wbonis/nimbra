@@ -570,6 +570,9 @@ settings-account-nickname = Όνομα
 settings-account-nickname-detail = Εμφανίζεται στην πλαϊνή στήλη αντί για τη διεύθυνση. Δεν αποστέλλεται ποτέ.
 settings-account-color = Χρώμα
 settings-account-color-detail = Χρωματίζει την επιλογή στην πλαϊνή στήλη όσο εμφανίζεται αυτός ο λογαριασμός.
+settings-account-all-inboxes = Εμφάνιση στα Όλα τα εισερχόμενα
+settings-account-all-inboxes-detail = Τα εισερχόμενά του εμφανίζονται στα Όλα τα εισερχόμενα μαζί με των άλλων λογαριασμών. Όταν είναι ανενεργό, η αλληλογραφία του είναι μόνο στα δικά του Εισερχόμενα.
+settings-account-all-inboxes-last = Ο μόνος λογαριασμός που έμεινε στα Όλα τα εισερχόμενα παραμένει εκεί.
 # The group title above signing in again.
 settings-account-sign-in = Σύνδεση
 settings-account-change-servers = Αλλαγή διακομιστών

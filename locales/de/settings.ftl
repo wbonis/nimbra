@@ -570,6 +570,9 @@ settings-account-nickname = Name
 settings-account-nickname-detail = Wird in der Seitenleiste statt der Adresse angezeigt. Wird nie gesendet.
 settings-account-color = Farbe
 settings-account-color-detail = Färbt die Auswahl in der Seitenleiste, solange dieses Konto angezeigt wird.
+settings-account-all-inboxes = In „Alle Posteingänge“ zeigen
+settings-account-all-inboxes-detail = Sein Posteingang erscheint in „Alle Posteingänge“ zusammen mit denen der anderen Konten. Aus: Seine Mails sind nur in seinem eigenen Posteingang.
+settings-account-all-inboxes-last = Das letzte Konto in „Alle Posteingänge“ bleibt darin.
 # The group title above signing in again.
 settings-account-sign-in = Anmeldung
 settings-account-change-servers = Server ändern
