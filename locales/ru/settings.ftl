@@ -449,6 +449,8 @@ settings-notification-pictures = Показывать фото отправит�
 settings-notification-buttons = Кнопки уведомлений
 settings-badge = Наклейка на значке приложения
 settings-badge-counts = Число на наклейке
+settings-badge-all-inboxes = Считать только Все входящие
+settings-badge-all-inboxes-detail = Без аккаунтов, у которых выключено «Показывать во Всех входящих».
 
 # Settings › Privacy & Security
 
@@ -590,6 +592,9 @@ settings-account-color-detail = Окрашивает выделение на б�
 settings-account-all-inboxes = Показывать во Всех входящих
 settings-account-all-inboxes-detail = Его входящие показываются во Всех входящих вместе с другими аккаунтами. Если выключено, его почта только в его собственных Входящих.
 settings-account-all-inboxes-last = Единственный аккаунт, оставшийся во Всех входящих, остаётся в них.
+settings-account-notify = Уведомлять о новой почте
+settings-account-notify-detail = Если выключено, новая почта этого аккаунта не присылает уведомлений. Отложенная почта при возвращении присылает.
+settings-account-notify-off = Уведомления выключены для всех аккаунтов в разделе «Уведомления».
 # The group title above signing in again.
 settings-account-sign-in = Вход
 settings-account-change-servers = Изменить серверы

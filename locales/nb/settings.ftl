@@ -438,6 +438,8 @@ settings-notification-pictures = Vis avsenderbilder
 settings-notification-buttons = Knapper i varsler
 settings-badge = Merke på appsymbolet
 settings-badge-counts = Tall i merket
+settings-badge-all-inboxes = Tell bare Alle innbokser
+settings-badge-all-inboxes-detail = Uten kontoene der Vis i Alle innbokser er av.
 
 # Settings › Privacy & Security
 
@@ -571,6 +573,9 @@ settings-account-color-detail = Farger det valgte i sidepanelet mens denne konto
 settings-account-all-inboxes = Vis i Alle innbokser
 settings-account-all-inboxes-detail = Innboksen vises i Alle innbokser sammen med de andre kontoenes. Av: e-posten er bare i kontoens egen Innboks.
 settings-account-all-inboxes-last = Den eneste kontoen igjen i Alle innbokser blir værende der.
+settings-account-notify = Varsle meg om ny e-post
+settings-account-notify-detail = Av: ny e-post på denne kontoen gir ikke varsel. Utsatt e-post som kommer tilbake, gjør det fortsatt.
+settings-account-notify-off = Varsler er slått av for alle kontoer under Varsler.
 # The group title above signing in again.
 settings-account-sign-in = Pålogging
 settings-account-change-servers = Endre tjenere

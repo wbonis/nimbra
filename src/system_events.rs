@@ -820,18 +820,22 @@ impl Nimbra {
         self.counts.get("INBOX").map_or(0, |(unread, _)| *unread)
     }
 
-    /// The Dock icon's number: unread conversations in every signed-in account's inbox, and
-    /// with Count: All folders in their own folders and labels too.
+    /// The Dock icon's number: unread conversations in every signed-in account's inbox (or
+    /// only those in All inboxes, when the badge follows it), and with Count: All folders in
+    /// their own folders and labels too.
     pub(super) fn update_badge(&mut self) {
         let count = if self.settings.dock_badge && crate::notify::badges_allowed() {
-            let shown = self.connection.is_some().then(|| self.inbox_unread());
+            // Only the accounts in All inboxes, when the badge follows it.
+            let counted = |id: &str| self.all_inboxes.badge_counts(id);
+            let shown = (self.connection.is_some() && counted(&self.account_id))
+                .then(|| self.inbox_unread());
             badge(
                 self.settings.badge_count,
                 &self.account_id,
                 shown,
                 &self.account_unread,
                 &self.unread_elsewhere,
-                |id| self.others.contains_key(id),
+                |id| self.others.contains_key(id) && counted(id),
             )
         } else {
             0

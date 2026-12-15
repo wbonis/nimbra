@@ -441,6 +441,8 @@ settings-notification-pictures = Shfaq fotot e dërguesve
 settings-notification-buttons = Butonat e njoftimeve
 settings-badge = Numëruesi në ikonën e aplikacionit
 settings-badge-counts = Çfarë numërohet
+settings-badge-all-inboxes = Numëro vetëm Të gjitha kutitë hyrëse
+settings-badge-all-inboxes-detail = Pa llogaritë që e kanë fikur Shfaq te Të gjitha kutitë hyrëse.
 
 # Settings › Privacy & Security
 
@@ -574,6 +576,9 @@ settings-account-color-detail = Ngjyros përzgjedhjen në shiritin anësor sa ko
 settings-account-all-inboxes = Shfaq te Të gjitha kutitë hyrëse
 settings-account-all-inboxes-detail = Kutia e tij hyrëse shfaqet te Të gjitha kutitë hyrëse bashkë me ato të llogarive të tjera. Kur është fikur, posta e tij është vetëm në Kutinë e vet hyrëse.
 settings-account-all-inboxes-last = Llogaria e vetme që ka mbetur te Të gjitha kutitë hyrëse mbetet aty.
+settings-account-notify = Më njofto për postë të re
+settings-account-notify-detail = Kur është fikur, posta e re e kësaj llogarie nuk jep njoftim. Posta e shtyrë që kthehet, po.
+settings-account-notify-off = Njoftimet janë fikur për të gjitha llogaritë te Njoftimet.
 # The group title above signing in again.
 settings-account-sign-in = Hyrja
 settings-account-change-servers = Ndrysho serverat

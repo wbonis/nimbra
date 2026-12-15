@@ -451,6 +451,8 @@ settings-notification-pictures = Show sender pictures
 settings-notification-buttons = Notification buttons
 settings-badge = Badge app icon
 settings-badge-counts = Badge counts
+settings-badge-all-inboxes = Count only All inboxes
+settings-badge-all-inboxes-detail = Leaves out the accounts whose Show in All inboxes is off.
 
 # Settings › Privacy & Security
 
@@ -584,6 +586,9 @@ settings-account-color-detail = Tints what is selected in the sidebar while this
 settings-account-all-inboxes = Show in All inboxes
 settings-account-all-inboxes-detail = Its inbox is listed in All inboxes with the other accounts'. Off, its mail is only in its own Inbox.
 settings-account-all-inboxes-last = The only account left in All inboxes stays in it.
+settings-account-notify = Notify me about new mail
+settings-account-notify-detail = Off, this account's new mail posts no notification. Snoozed mail coming back still does.
+settings-account-notify-off = Notifications are off for every account in Notifications.
 # The group title above signing in again.
 settings-account-sign-in = Sign-in
 settings-account-change-servers = Change servers
