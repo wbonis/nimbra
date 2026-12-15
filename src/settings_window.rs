@@ -5243,21 +5243,19 @@ impl SettingsWindow {
         // A password IMAP account: Check for JMAP, and Switch to JMAP once found.
         let mut sign_in = vec![sign_in_row];
         sign_in.extend(self.jmap_row(t, &account, cx));
-        let mut out = vec![
-            group(
+        let mut first = vec![
+            name_row,
+            color_row,
+            row(
                 t,
-                None,
-                vec![
-                    name_row,
-                    color_row,
-                    row(
-                        t,
-                        &t!("settings-mute-new-mail"),
-                        "",
-                        self.mute_switch(t, account.id.clone(), 0, cx),
-                    ),
-                ],
+                &t!("settings-mute-new-mail"),
+                "",
+                self.mute_switch(t, account.id.clone(), 0, cx),
             ),
+        ];
+        first.extend(self.all_inboxes_row(t, &account.id, cx));
+        let mut out = vec![
+            group(t, None, first),
             group(t, Some(&t!("settings-account-sign-in")), sign_in),
         ];
         if account.kind() == AccountKind::Microsoft {
@@ -5433,6 +5431,46 @@ impl SettingsWindow {
             .ok();
         })
         .detach();
+    }
+
+    /// Show in All inboxes, with several accounts (with one there is no All inboxes). The
+    /// last account in it stays in it, its switch on and still.
+    fn all_inboxes_row(
+        &mut self,
+        t: &Theme,
+        account: &str,
+        cx: &mut Context<Self>,
+    ) -> Option<AnyElement> {
+        let owner = self.owner.read(cx);
+        let accounts = owner.account_ids();
+        if accounts.len() < 2 {
+            return None;
+        }
+        let label = t!("settings-account-all-inboxes");
+        if owner.all_inboxes.is_last(account, &accounts) {
+            return Some(row(
+                t,
+                &label,
+                &t!("settings-account-all-inboxes-last"),
+                switch(t, true).opacity(0.4).cursor_default(),
+            ));
+        }
+        let on = owner.all_inboxes.includes(account);
+        let id = account.to_string();
+        Some(row(
+            t,
+            &label,
+            &t!("settings-account-all-inboxes-detail"),
+            switch(t, on)
+                .id("account-all-inboxes")
+                .stop(self.stops.get("account-all-inboxes", cx).round(10.5), t)
+                .on_click(cx.listener(move |this, _, _, cx| {
+                    let id = id.clone();
+                    this.owner
+                        .update(cx, |n, cx| n.set_in_all_inboxes(&id, !on, cx));
+                    cx.notify();
+                })),
+        ))
     }
 
     /// Keep mail on this Mac for: the choices right under its name (and `detail`), how far

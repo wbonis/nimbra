@@ -596,6 +596,9 @@ settings-account-nickname = 名称
 settings-account-nickname-detail = 在侧边栏中代替地址显示。不会被发送。
 settings-account-color = 颜色
 settings-account-color-detail = 显示此账户时，用此颜色标示侧边栏中的选中项。
+settings-account-all-inboxes = 在所有收件箱中显示
+settings-account-all-inboxes-detail = 此账户的收件箱与其他账户的一起列在所有收件箱中。关闭后，它的邮件只在它自己的收件箱中。
+settings-account-all-inboxes-last = 所有收件箱中仅剩的账户会保留在其中。
 # The group title above signing in again.
 settings-account-sign-in = 登录
 settings-account-change-servers = 更改服务器

@@ -592,6 +592,9 @@ settings-account-nickname = 이름
 settings-account-nickname-detail = 사이드바에 주소 대신 표시됩니다. 보내지지 않습니다.
 settings-account-color = 색상
 settings-account-color-detail = 이 계정을 보는 동안 사이드바의 선택 항목을 이 색으로 표시합니다.
+settings-account-all-inboxes = 모든 받은 편지함에 표시
+settings-account-all-inboxes-detail = 이 계정의 받은 편지함을 다른 계정과 함께 모든 받은 편지함에 표시합니다. 끄면 메일은 이 계정의 받은 편지함에만 표시됩니다.
+settings-account-all-inboxes-last = 모든 받은 편지함에 남은 유일한 계정은 그대로 남습니다.
 # The group title above signing in again.
 settings-account-sign-in = 로그인
 settings-account-change-servers = 서버 변경

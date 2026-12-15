@@ -601,6 +601,9 @@ settings-account-nickname = Név
 settings-account-nickname-detail = A címe helyett ez látszik az oldalsávon. Soha nem kerül elküldésre.
 settings-account-color = Szín
 settings-account-color-detail = Ezzel a színnel jelöli a kijelölést az oldalsávon, amíg ez a fiók látható.
+settings-account-all-inboxes = Megjelenítés az Összes bejövőben
+settings-account-all-inboxes-detail = A bejövő levelei az Összes bejövőben jelennek meg a többi fiókéval együtt. Kikapcsolva a levelei csak a saját Bejövőjében vannak.
+settings-account-all-inboxes-last = Az Összes bejövőben maradt egyetlen fiók ott marad.
 # The group title above signing in again.
 settings-account-sign-in = Bejelentkezés
 settings-account-change-servers = Szerverek módosítása

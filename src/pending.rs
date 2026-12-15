@@ -27,9 +27,17 @@ struct Entry {
 #[derive(Default)]
 pub struct Pending {
     entries: Vec<Entry>,
+    /// The accounts left out of All inboxes (`all_inboxes`): their changes are not put in
+    /// every account's inboxes.
+    left_out: Vec<String>,
 }
 
 impl Pending {
+    /// The accounts All inboxes leaves out now (`AllInboxes::left_out`).
+    pub fn leave_out(&mut self, accounts: Vec<String>) {
+        self.left_out = accounts;
+    }
+
     /// `mail` (of `account`) is now in `view`.
     pub fn add(&mut self, view: View, account: &str, mail: &Mail) {
         let Some(thread) = mail.id.clone() else {
@@ -97,10 +105,14 @@ impl Pending {
             return;
         }
         let every = matches!(view, View::Every(_));
+        let pooled = crate::all_inboxes::pooled(view);
         let base = view.base();
         let mut agreed = Vec::new();
         for (k, entry) in self.entries.iter().enumerate() {
             if entry.view != base || !(every || entry.account == shown) {
+                continue;
+            }
+            if pooled && self.left_out.contains(&entry.account) {
                 continue;
             }
             let at = mails.iter().position(|m| {
@@ -282,6 +294,22 @@ mod tests {
         let mut m = mail(id, at);
         m.account = Some(account.into());
         m
+    }
+
+    #[test]
+    fn new_mail_of_an_account_left_out_stays_out_of_all_inboxes() {
+        let mut pending = Pending::default();
+        pending.leave_out(vec!["b".into()]);
+        pending.add(View::Inbox, "a", &mail("t1", 10));
+        pending.add(View::Inbox, "b", &mail("t2", 20));
+        let whose = |m: &Mail| m.account.clone().unwrap_or_else(|| "a".into());
+        let mut all = Vec::new();
+        pending.apply(View::ALL_INBOXES, "a", &mut all, false, |_| false, whose);
+        assert_eq!(ids(&all), ["t1"]);
+        // Its own Inbox still has it.
+        let mut theirs = Vec::new();
+        pending.apply(View::Inbox, "b", &mut theirs, false, |_| false, whose);
+        assert_eq!(ids(&theirs), ["t2"]);
     }
 
     #[test]

@@ -592,6 +592,9 @@ settings-account-nickname = 名前
 settings-account-nickname-detail = サイドバーでアドレスの代わりに表示されます。送信されることはありません。
 settings-account-color = カラー
 settings-account-color-detail = このアカウントの表示中、サイドバーの選択をこの色で示します。
+settings-account-all-inboxes = すべての受信ボックスに表示
+settings-account-all-inboxes-detail = このアカウントの受信ボックスを、ほかのアカウントと一緒にすべての受信ボックスに表示します。オフにすると、メールはこのアカウントの受信ボックスにだけ表示されます。
+settings-account-all-inboxes-last = すべての受信ボックスに残っている唯一のアカウントは外せません。
 # The group title above signing in again.
 settings-account-sign-in = サインイン
 settings-account-change-servers = サーバを変更

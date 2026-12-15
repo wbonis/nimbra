@@ -18,6 +18,7 @@ const SHORTCUTS: &str = "shortcuts";
 const SWIPES: &str = "swipes";
 const SIDEBAR: &str = "sidebar";
 const APP_ICON: &str = "app_icon";
+const ALL_INBOXES: &str = "all_inboxes";
 
 impl Nimbra {
     /// This Mac's backup file, as bytes.
@@ -27,6 +28,7 @@ impl Nimbra {
             self.swipes,
             self.sidebar_prefs,
             crate::app_icon::current(),
+            &self.all_inboxes,
         )?;
         backup::export(&self.settings, app)
     }
@@ -69,6 +71,10 @@ impl Nimbra {
         }
         if let Some(icon) = part.icon {
             crate::app_icon::choose(&icon);
+        }
+        if let Some(all_inboxes) = part.all_inboxes {
+            let all_inboxes = all_inboxes.kept_to(&self.account_ids());
+            self.set_all_inboxes(all_inboxes, cx);
         }
         cx.refresh_windows();
         cx.notify();
@@ -329,6 +335,7 @@ struct AppPart {
     swipes: Option<crate::swipe::Swipes>,
     sidebar: Option<crate::sidebar_prefs::SidebarPrefs>,
     icon: Option<String>,
+    all_inboxes: Option<crate::all_inboxes::AllInboxes>,
 }
 
 /// The app's part of a backup, as `backup_file` writes it.
@@ -337,12 +344,14 @@ fn app_values(
     swipes: crate::swipe::Swipes,
     sidebar: crate::sidebar_prefs::SidebarPrefs,
     icon: &str,
+    all_inboxes: &crate::all_inboxes::AllInboxes,
 ) -> anyhow::Result<std::collections::BTreeMap<String, serde_json::Value>> {
     let mut app = std::collections::BTreeMap::new();
     app.insert(SHORTCUTS.to_string(), serde_json::to_value(shortcuts)?);
     app.insert(SWIPES.to_string(), serde_json::to_value(swipes)?);
     app.insert(SIDEBAR.to_string(), serde_json::to_value(sidebar)?);
     app.insert(APP_ICON.to_string(), icon.into());
+    app.insert(ALL_INBOXES.to_string(), serde_json::to_value(all_inboxes)?);
     Ok(app)
 }
 
@@ -360,6 +369,7 @@ fn app_part(app: &std::collections::BTreeMap<String, serde_json::Value>) -> AppP
             .get(APP_ICON)
             .and_then(|icon| icon.as_str())
             .map(str::to_string),
+        all_inboxes: value(ALL_INBOXES).and_then(|prefs| serde_json::from_value(prefs).ok()),
     }
 }
 
@@ -596,7 +606,10 @@ mod tests {
             crate::swipe::Swipes::default(),
             crate::sidebar_prefs::SidebarPrefs::default(),
         );
-        let app = app_values(&mark_done_on_d(), swipes, sidebar, "night").unwrap();
+        let all_inboxes = crate::all_inboxes::AllInboxes {
+            left_out: vec!["b".into()],
+        };
+        let app = app_values(&mark_done_on_d(), swipes, sidebar, "night", &all_inboxes).unwrap();
         assert_eq!(
             app_part(&app),
             AppPart {
@@ -604,6 +617,7 @@ mod tests {
                 swipes: Some(swipes),
                 sidebar: Some(sidebar),
                 icon: Some("night".into()),
+                all_inboxes: Some(all_inboxes),
             }
         );
     }
@@ -615,6 +629,7 @@ mod tests {
             crate::swipe::Swipes::default(),
             crate::sidebar_prefs::SidebarPrefs::default(),
             "night",
+            &Default::default(),
         )
         .unwrap();
         app.insert(SWIPES.into(), serde_json::json!("sideways"));

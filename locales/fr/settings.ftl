@@ -601,6 +601,9 @@ settings-account-nickname = Nom
 settings-account-nickname-detail = Affiché dans la barre latérale à la place de l’adresse. Jamais envoyé.
 settings-account-color = Couleur
 settings-account-color-detail = Teinte la sélection dans la barre latérale quand ce compte est affiché.
+settings-account-all-inboxes = Afficher dans Toutes les boîtes de réception
+settings-account-all-inboxes-detail = Sa boîte de réception figure dans Toutes les boîtes de réception avec celles des autres comptes. Désactivé, ses e-mails ne sont que dans sa propre Boîte de réception.
+settings-account-all-inboxes-last = Le seul compte restant dans Toutes les boîtes de réception y reste.
 # The group title above signing in again.
 settings-account-sign-in = Connexion
 settings-account-change-servers = Modifier les serveurs

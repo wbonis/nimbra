@@ -237,7 +237,7 @@ impl Nimbra {
             .settings
             .accounts
             .iter()
-            .filter(|a| nimbra_core::listing::takes_part(view, a.kind() != AccountKind::Gmail))
+            .filter(|a| self.takes_part(view, a))
             .map(|a| match (a.id == self.account_id, id == "INBOX") {
                 (true, true) => self.inbox_unread(),
                 (true, false) => of(Some(&self.counts)),
