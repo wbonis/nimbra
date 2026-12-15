@@ -47,11 +47,13 @@ mod mail_views;
 mod mcp;
 mod memory;
 mod notify;
+mod notify_accounts;
 mod one_instance;
 mod paste_media;
 mod pending;
 mod place;
 mod popup;
+mod prefs_file;
 mod print;
 #[cfg(target_os = "linux")]
 mod print_linux;

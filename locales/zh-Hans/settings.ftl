@@ -443,6 +443,8 @@ settings-notification-pictures = 显示发件人头像
 settings-notification-buttons = 通知按钮
 settings-badge = App 图标标记
 settings-badge-counts = 标记计数
+settings-badge-all-inboxes = 仅计算所有收件箱
+settings-badge-all-inboxes-detail = 不包括关闭了“在所有收件箱中显示”的账户。
 
 # Settings › Privacy & Security
 
@@ -572,6 +574,9 @@ settings-account-color-detail = 显示此账户时，用此颜色标示侧边栏
 settings-account-all-inboxes = 在所有收件箱中显示
 settings-account-all-inboxes-detail = 此账户的收件箱与其他账户的一起列在所有收件箱中。关闭后，它的邮件只在它自己的收件箱中。
 settings-account-all-inboxes-last = 所有收件箱中仅剩的账户会保留在其中。
+settings-account-notify = 收到新邮件时通知我
+settings-account-notify-detail = 关闭后，此账户的新邮件不会发送通知。稍后提醒的邮件返回时仍会通知。
+settings-account-notify-off = “通知”中已为所有账户关闭通知。
 # The group title above signing in again.
 settings-account-sign-in = 登录
 settings-account-change-servers = 更改服务器

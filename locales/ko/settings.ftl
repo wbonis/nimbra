@@ -439,6 +439,8 @@ settings-notification-pictures = 발신자 사진 보기
 settings-notification-buttons = 알림 버튼
 settings-badge = 앱 아이콘에 배지 표시
 settings-badge-counts = 배지 개수
+settings-badge-all-inboxes = 모든 받은 편지함만 세기
+settings-badge-all-inboxes-detail = '모든 받은 편지함에 표시'가 꺼진 계정은 제외합니다.
 
 # Settings › Privacy & Security
 
@@ -568,6 +570,9 @@ settings-account-color-detail = 이 계정을 보는 동안 사이드바의 선�
 settings-account-all-inboxes = 모든 받은 편지함에 표시
 settings-account-all-inboxes-detail = 이 계정의 받은 편지함을 다른 계정과 함께 모든 받은 편지함에 표시합니다. 끄면 메일은 이 계정의 받은 편지함에만 표시됩니다.
 settings-account-all-inboxes-last = 모든 받은 편지함에 남은 유일한 계정은 그대로 남습니다.
+settings-account-notify = 새로운 메일 알림
+settings-account-notify-detail = 끄면 이 계정의 새 메일은 알림을 보내지 않습니다. 다시 알림으로 돌아오는 메일은 알림을 보냅니다.
+settings-account-notify-off = 알림 설정에서 모든 계정의 알림이 꺼져 있습니다.
 # The group title above signing in again.
 settings-account-sign-in = 로그인
 settings-account-change-servers = 서버 변경

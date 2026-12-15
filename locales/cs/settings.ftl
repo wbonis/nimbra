@@ -471,6 +471,8 @@ settings-notification-pictures = Zobrazovat obrázky odesílatelů
 settings-notification-buttons = Tlačítka oznámení
 settings-badge = Odznak na ikoně aplikace
 settings-badge-counts = Počty v odznaku
+settings-badge-all-inboxes = Počítat jen Všechny doručené
+settings-badge-all-inboxes-detail = Bez účtů, které mají vypnuté Zobrazit ve Všechny doručené.
 
 # Settings › Privacy & Security
 
@@ -637,6 +639,9 @@ settings-account-color-detail = Obarví výběr v postranním panelu, když je z
 settings-account-all-inboxes = Zobrazit ve Všechny doručené
 settings-account-all-inboxes-detail = Jeho doručená pošta je ve Všechny doručené spolu s ostatními účty. Vypnuto je jeho pošta jen v jeho vlastní Doručené poště.
 settings-account-all-inboxes-last = Poslední účet ve Všechny doručené v nich zůstává.
+settings-account-notify = Upozorňovat na novou poštu
+settings-account-notify-detail = Vypnuto: nová pošta tohoto účtu neupozorňuje. Odložená pošta, která se vrací, ano.
+settings-account-notify-off = Oznámení jsou vypnutá pro všechny účty v Oznámeních.
 # The group title above signing in again.
 settings-account-sign-in = Přihlášení
 settings-account-change-servers = Změnit servery

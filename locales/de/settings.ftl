@@ -444,6 +444,8 @@ settings-notification-pictures = Bilder der Absender zeigen
 settings-notification-buttons = Tasten in Mitteilungen
 settings-badge = Kennzeichen am App-Symbol
 settings-badge-counts = Zähler im Kennzeichen
+settings-badge-all-inboxes = Nur „Alle Posteingänge“ zählen
+settings-badge-all-inboxes-detail = Ohne die Konten, bei denen „In ‚Alle Posteingänge‘ zeigen“ aus ist.
 
 # Settings › Privacy & Security
 
@@ -577,6 +579,9 @@ settings-account-color-detail = Färbt die Auswahl in der Seitenleiste, solange 
 settings-account-all-inboxes = In „Alle Posteingänge“ zeigen
 settings-account-all-inboxes-detail = Sein Posteingang erscheint in „Alle Posteingänge“ zusammen mit denen der anderen Konten. Aus: Seine Mails sind nur in seinem eigenen Posteingang.
 settings-account-all-inboxes-last = Das letzte Konto in „Alle Posteingänge“ bleibt darin.
+settings-account-notify = Bei neuen E-Mails benachrichtigen
+settings-account-notify-detail = Aus: Neue E-Mails dieses Kontos melden sich nicht. Zurückkehrende zurückgestellte E-Mails schon.
+settings-account-notify-off = Mitteilungen sind unter „Mitteilungen“ für alle Konten aus.
 # The group title above signing in again.
 settings-account-sign-in = Anmeldung
 settings-account-change-servers = Server ändern

@@ -449,6 +449,8 @@ settings-notification-pictures = Afișează pozele expeditorilor
 settings-notification-buttons = Butoanele notificărilor
 settings-badge = Insignă pe pictograma aplicației
 settings-badge-counts = Numărul din insignă
+settings-badge-all-inboxes = Numără doar Toate inboxurile
+settings-badge-all-inboxes-detail = Fără conturile cu Arată în Toate inboxurile dezactivat.
 
 # Settings › Privacy & Security
 
@@ -586,6 +588,9 @@ settings-account-color-detail = Colorează selecția din bara laterală cât tim
 settings-account-all-inboxes = Arată în Toate inboxurile
 settings-account-all-inboxes-detail = Inboxul său apare în Toate inboxurile împreună cu ale celorlalte conturi. Dezactivat, e-mailurile sale sunt doar în propriul Inbox.
 settings-account-all-inboxes-last = Singurul cont rămas în Toate inboxurile rămâne acolo.
+settings-account-notify = Notifică-mă despre mesajele noi
+settings-account-notify-detail = Dezactivat, mesajele noi ale acestui cont nu trimit notificări. Mesajele amânate care revin, da.
+settings-account-notify-off = Notificările sunt dezactivate pentru toate conturile în Notificări.
 # The group title above signing in again.
 settings-account-sign-in = Conectare
 settings-account-change-servers = Schimbați serverele

@@ -451,6 +451,8 @@ settings-notification-pictures = Mostra le immagini dei mittenti
 settings-notification-buttons = Pulsanti delle notifiche
 settings-badge = Badge sull’icona dell’app
 settings-badge-counts = Conteggio del badge
+settings-badge-all-inboxes = Conta solo Tutta la posta in arrivo
+settings-badge-all-inboxes-detail = Esclude gli account con Mostra in Tutta la posta in arrivo disattivato.
 
 # Settings › Privacy & Security
 
@@ -584,6 +586,9 @@ settings-account-color-detail = Colora la selezione nella barra laterale mentre 
 settings-account-all-inboxes = Mostra in Tutta la posta in arrivo
 settings-account-all-inboxes-detail = La sua posta in arrivo compare in Tutta la posta in arrivo insieme a quella degli altri account. Disattivato, la sua posta è solo nella sua Posta in arrivo.
 settings-account-all-inboxes-last = L'unico account rimasto in Tutta la posta in arrivo vi resta.
+settings-account-notify = Avvisami della nuova posta
+settings-account-notify-detail = Disattivato, la nuova posta di questo account non invia notifiche. La posta posticipata che torna sì.
+settings-account-notify-off = Le notifiche sono disattivate per tutti gli account in Notifiche.
 # The group title above signing in again.
 settings-account-sign-in = Accesso
 settings-account-change-servers = Cambia server

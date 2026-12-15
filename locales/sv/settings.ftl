@@ -444,6 +444,8 @@ settings-notification-pictures = Visa avsändarbilder
 settings-notification-buttons = Knappar i notiser
 settings-badge = Märke på appsymbolen
 settings-badge-counts = Antal i märket
+settings-badge-all-inboxes = Räkna bara Alla inkorgar
+settings-badge-all-inboxes-detail = Utan de konton där Visa i Alla inkorgar är av.
 
 # Settings › Privacy & Security
 
@@ -577,6 +579,9 @@ settings-account-color-detail = Färgar det markerade i sidofältet medan det h�
 settings-account-all-inboxes = Visa i Alla inkorgar
 settings-account-all-inboxes-detail = Dess inkorg visas i Alla inkorgar tillsammans med de andra kontonas. Av: dess e-post finns bara i dess egen Inkorg.
 settings-account-all-inboxes-last = Det enda kontot kvar i Alla inkorgar stannar där.
+settings-account-notify = Meddela mig om ny e-post
+settings-account-notify-detail = Av: ny e-post på det här kontot ger ingen notis. Uppskjuten e-post som kommer tillbaka gör det fortfarande.
+settings-account-notify-off = Notiser är avstängda för alla konton under Notiser.
 # The group title above signing in again.
 settings-account-sign-in = Inloggning
 settings-account-change-servers = Ändra servrar

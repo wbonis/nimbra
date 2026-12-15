@@ -448,6 +448,8 @@ settings-notification-pictures = Mostrar fotos dos remetentes
 settings-notification-buttons = Botões das notificações
 settings-badge = Indicador no ícone do app
 settings-badge-counts = Contagem do indicador
+settings-badge-all-inboxes = Contar só Todas as caixas
+settings-badge-all-inboxes-detail = Sem as contas com Mostrar em Todas as caixas desligado.
 
 # Settings › Privacy & Security
 
@@ -581,6 +583,9 @@ settings-account-color-detail = Colore o que está selecionado na barra lateral 
 settings-account-all-inboxes = Mostrar em Todas as caixas
 settings-account-all-inboxes-detail = A caixa de entrada dela aparece em Todas as caixas junto com as das outras contas. Desligado, os e-mails dela ficam só na própria Caixa de Entrada.
 settings-account-all-inboxes-last = A única conta que resta em Todas as caixas continua nela.
+settings-account-notify = Notificar novos e-mails
+settings-account-notify-detail = Desligado, os novos e-mails desta conta não geram notificação. E-mails adiados que voltam, sim.
+settings-account-notify-off = As notificações estão desligadas para todas as contas em Notificações.
 # The group title above signing in again.
 settings-account-sign-in = Login
 settings-account-change-servers = Alterar servidores

@@ -444,6 +444,8 @@ settings-notification-pictures = Näytä lähettäjien kuvat
 settings-notification-buttons = Ilmoitusten painikkeet
 settings-badge = Merkki sovelluksen kuvakkeessa
 settings-badge-counts = Merkin lukumäärä
+settings-badge-all-inboxes = Laske vain Kaikki saapuneet
+settings-badge-all-inboxes-detail = Ilman tilejä, joilla Näytä kohdassa Kaikki saapuneet on pois päältä.
 
 # Settings › Privacy & Security
 
@@ -577,6 +579,9 @@ settings-account-color-detail = Värittää sivupalkin valinnan, kun tämä tili
 settings-account-all-inboxes = Näytä kohdassa Kaikki saapuneet
 settings-account-all-inboxes-detail = Sen saapuneet näkyvät kohdassa Kaikki saapuneet muiden tilien kanssa. Pois päältä sen posti on vain sen omissa Saapuneissa.
 settings-account-all-inboxes-last = Ainoa Kaikki saapuneet -näkymään jäänyt tili pysyy siinä.
+settings-account-notify = Ilmoita uusista viesteistä
+settings-account-notify-detail = Pois päältä tämän tilin uudet viestit eivät tee ilmoitusta. Torkusta palaavat viestit tekevät.
+settings-account-notify-off = Ilmoitukset ovat pois päältä kaikilta tileiltä kohdassa Ilmoitukset.
 # The group title above signing in again.
 settings-account-sign-in = Kirjautuminen
 settings-account-change-servers = Vaihda palvelimet

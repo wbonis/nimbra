@@ -444,6 +444,8 @@ settings-notification-pictures = Εμφάνιση εικόνων αποστολ�
 settings-notification-buttons = Κουμπιά γνωστοποιήσεων
 settings-badge = Σήμα στο εικονίδιο εφαρμογής
 settings-badge-counts = Πλήθος στο σήμα
+settings-badge-all-inboxes = Μέτρηση μόνο των Όλα τα εισερχόμενα
+settings-badge-all-inboxes-detail = Χωρίς τους λογαριασμούς με ανενεργή την Εμφάνιση στα Όλα τα εισερχόμενα.
 
 # Settings › Privacy & Security
 
@@ -577,6 +579,9 @@ settings-account-color-detail = Χρωματίζει την επιλογή στ�
 settings-account-all-inboxes = Εμφάνιση στα Όλα τα εισερχόμενα
 settings-account-all-inboxes-detail = Τα εισερχόμενά του εμφανίζονται στα Όλα τα εισερχόμενα μαζί με των άλλων λογαριασμών. Όταν είναι ανενεργό, η αλληλογραφία του είναι μόνο στα δικά του Εισερχόμενα.
 settings-account-all-inboxes-last = Ο μόνος λογαριασμός που έμεινε στα Όλα τα εισερχόμενα παραμένει εκεί.
+settings-account-notify = Γνωστοποίηση για νέα μηνύματα
+settings-account-notify-detail = Όταν είναι ανενεργό, τα νέα μηνύματα αυτού του λογαριασμού δεν στέλνουν γνωστοποίηση. Τα αναβληθέντα μηνύματα που επιστρέφουν στέλνουν.
+settings-account-notify-off = Οι γνωστοποιήσεις είναι ανενεργές για όλους τους λογαριασμούς στις Γνωστοποιήσεις.
 # The group title above signing in again.
 settings-account-sign-in = Σύνδεση
 settings-account-change-servers = Αλλαγή διακομιστών
