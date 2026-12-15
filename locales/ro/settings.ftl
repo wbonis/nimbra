@@ -577,6 +577,9 @@ settings-account-nickname = Nume
 settings-account-nickname-detail = Apare în bara laterală în locul adresei. Nu este trimis niciodată.
 settings-account-color = Culoare
 settings-account-color-detail = Colorează selecția din bara laterală cât timp este afișat acest cont.
+settings-account-all-inboxes = Arată în Toate inboxurile
+settings-account-all-inboxes-detail = Inboxul său apare în Toate inboxurile împreună cu ale celorlalte conturi. Dezactivat, e-mailurile sale sunt doar în propriul Inbox.
+settings-account-all-inboxes-last = Singurul cont rămas în Toate inboxurile rămâne acolo.
 # The group title above signing in again.
 settings-account-sign-in = Conectare
 settings-account-change-servers = Schimbați serverele

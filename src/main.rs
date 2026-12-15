@@ -8,6 +8,7 @@ mod i18n;
 mod about;
 mod activation;
 mod ai;
+mod all_inboxes;
 mod app;
 mod app_icon;
 #[cfg(target_os = "macos")]

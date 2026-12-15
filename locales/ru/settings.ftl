@@ -587,6 +587,9 @@ settings-account-nickname = Название
 settings-account-nickname-detail = Показывается на боковой панели вместо адреса. Никогда не отправляется.
 settings-account-color = Цвет
 settings-account-color-detail = Окрашивает выделение на боковой панели, пока показан этот аккаунт.
+settings-account-all-inboxes = Показывать во Всех входящих
+settings-account-all-inboxes-detail = Его входящие показываются во Всех входящих вместе с другими аккаунтами. Если выключено, его почта только в его собственных Входящих.
+settings-account-all-inboxes-last = Единственный аккаунт, оставшийся во Всех входящих, остаётся в них.
 # The group title above signing in again.
 settings-account-sign-in = Вход
 settings-account-change-servers = Изменить серверы

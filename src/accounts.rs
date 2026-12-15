@@ -1553,6 +1553,10 @@ impl Nimbra {
         nimbra_core::accounts::remove(&mut self.settings, &account);
         self.detach_account(&account);
         self.save_settings(cx);
+        // Not left out of All inboxes any more: an account added later may get its id.
+        // Every account's mailboxes are listed again just below.
+        let kept = self.all_inboxes.kept_to(&self.account_ids());
+        self.keep_all_inboxes(kept, cx);
         // Every account's mailboxes kept so far still have its mail.
         self.cache.retain(|view, _| !view.is_every());
         // The one open: listed again, or, with one account left, its inbox.

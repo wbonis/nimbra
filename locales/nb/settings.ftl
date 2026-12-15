@@ -568,6 +568,9 @@ settings-account-nickname = Navn
 settings-account-nickname-detail = Vises i sidepanelet i stedet for adressen. Sendes aldri.
 settings-account-color = Farge
 settings-account-color-detail = Farger det valgte i sidepanelet mens denne kontoen vises.
+settings-account-all-inboxes = Vis i Alle innbokser
+settings-account-all-inboxes-detail = Innboksen vises i Alle innbokser sammen med de andre kontoenes. Av: e-posten er bare i kontoens egen Innboks.
+settings-account-all-inboxes-last = Den eneste kontoen igjen i Alle innbokser blir værende der.
 # The group title above signing in again.
 settings-account-sign-in = Pålogging
 settings-account-change-servers = Endre tjenere
