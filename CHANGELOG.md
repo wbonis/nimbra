@@ -4,6 +4,7 @@
 
 ### New
 - **File a conversation from its right-click menu.** Right-click a conversation in the list and point at Move to or Add a label (or press → or Return on it) to move or label it without opening it; with several picked, it files them all, and what you're reading stays open. In the Labels and Move to lists, → and ← now show and fold away the labels inside a label. Thanks, [kwinchester531](https://github.com/kwinchester531).
+- **Choose which accounts All inboxes shows.** With several accounts, each account's settings page has a Show in All inboxes switch. An account switched off keeps its own Inbox, but its mail no longer appears in All inboxes or its split tabs, nor in their counts in the sidebar. Searching every account still includes it, and the last account in All inboxes stays in it.
 
 ### Changed
 - **Windows stand out from each other on GNOME.** On GNOME, where Nimbra draws its own window frame, every window now has a soft shadow and a thin border, so Settings or a message window over the main window no longer blends into it. Thanks, [MovinVinusandha](https://github.com/MovinVinusandha), for the idea.

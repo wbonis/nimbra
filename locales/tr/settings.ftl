@@ -604,6 +604,9 @@ settings-account-nickname = Ad
 settings-account-nickname-detail = Kenar çubuğunda adres yerine görünür. Asla gönderilmez.
 settings-account-color = Renk
 settings-account-color-detail = Bu hesap gösterilirken kenar çubuğundaki seçimi renklendirir.
+settings-account-all-inboxes = Tüm gelen kutularında göster
+settings-account-all-inboxes-detail = Gelen kutusu, diğer hesaplarınkiyle birlikte Tüm gelen kutularında listelenir. Kapalıyken postaları yalnızca kendi Gelen Kutusundadır.
+settings-account-all-inboxes-last = Tüm gelen kutularında kalan tek hesap orada kalır.
 # The group title above signing in again.
 settings-account-sign-in = Oturum açma
 settings-account-change-servers = Sunucuları değiştir

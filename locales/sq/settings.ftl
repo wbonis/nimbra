@@ -607,6 +607,9 @@ settings-account-nickname = Emri
 settings-account-nickname-detail = Shfaqet në shiritin anësor në vend të adresës. Nuk dërgohet kurrë.
 settings-account-color = Ngjyra
 settings-account-color-detail = Ngjyros përzgjedhjen në shiritin anësor sa kohë shfaqet kjo llogari.
+settings-account-all-inboxes = Shfaq te Të gjitha kutitë hyrëse
+settings-account-all-inboxes-detail = Kutia e tij hyrëse shfaqet te Të gjitha kutitë hyrëse bashkë me ato të llogarive të tjera. Kur është fikur, posta e tij është vetëm në Kutinë e vet hyrëse.
+settings-account-all-inboxes-last = Llogaria e vetme që ka mbetur te Të gjitha kutitë hyrëse mbetet aty.
 # The group title above signing in again.
 settings-account-sign-in = Hyrja
 settings-account-change-servers = Ndrysho serverat

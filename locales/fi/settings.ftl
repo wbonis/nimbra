@@ -604,6 +604,9 @@ settings-account-nickname = Nimi
 settings-account-nickname-detail = Näkyy sivupalkissa osoitteen sijaan. Ei lähde koskaan viestien mukana.
 settings-account-color = Väri
 settings-account-color-detail = Värittää sivupalkin valinnan, kun tämä tili on näkyvissä.
+settings-account-all-inboxes = Näytä kohdassa Kaikki saapuneet
+settings-account-all-inboxes-detail = Sen saapuneet näkyvät kohdassa Kaikki saapuneet muiden tilien kanssa. Pois päältä sen posti on vain sen omissa Saapuneissa.
+settings-account-all-inboxes-last = Ainoa Kaikki saapuneet -näkymään jäänyt tili pysyy siinä.
 # The group title above signing in again.
 settings-account-sign-in = Kirjautuminen
 settings-account-change-servers = Vaihda palvelimet

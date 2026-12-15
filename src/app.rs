@@ -75,6 +75,9 @@ use menus::*;
 #[path = "accounts.rs"]
 mod accounts;
 
+#[path = "all_inboxes_choice.rs"]
+mod all_inboxes_choice;
+
 #[path = "apple_contacts.rs"]
 mod apple_contacts;
 
@@ -1710,6 +1713,9 @@ pub struct Nimbra {
     swipes: crate::swipe::Swipes,
     /// The desktop's own sidebar preferences (`sidebar_prefs`).
     pub(super) sidebar_prefs: crate::sidebar_prefs::SidebarPrefs,
+    /// The accounts All inboxes lists (`all_inboxes.rs`). Change it through
+    /// `set_in_all_inboxes`, which tells `pending` too.
+    pub(super) all_inboxes: crate::all_inboxes::AllInboxes,
     swiping: swiping::Swiping,
     list_grab: Option<(f32, f32)>,
     /// Dragging the sidebar's right edge: where the pointer started, and the width then.
@@ -2352,6 +2358,7 @@ impl Nimbra {
             composer_place: crate::composer_place::load(),
             swipes: crate::swipe::load(),
             sidebar_prefs: crate::sidebar_prefs::load(),
+            all_inboxes: crate::all_inboxes::load(),
             swiping: Default::default(),
             list_grab: None,
             sidebar_grab: None,
@@ -2402,6 +2409,7 @@ impl Nimbra {
             back: Vec::new(),
             forward: Vec::new(),
         };
+        this.pending.leave_out(this.all_inboxes.left_out.clone());
         // The sample's scheduled messages, so Scheduled shows.
         if this.is_demo() {
             this.seed_sample_scheduled();

@@ -1215,10 +1215,12 @@ impl Nimbra {
     /// whose rows carry no account.
     fn searched_clients(&self) -> Vec<(Option<String>, Arc<mail::Client>)> {
         match self.scope() {
+            // Every account, those left out of All inboxes too.
             Scope::All if self.several_accounts() => self
-                .every_accounts(View::ALL_INBOXES)
-                .into_iter()
-                .map(|(id, client, _)| (Some(id), client))
+                .settings
+                .accounts
+                .iter()
+                .filter_map(|a| Some((Some(a.id.clone()), self.client_for(Some(&a.id))?)))
                 .collect(),
             Scope::Account(id) if id != self.account_id => self
                 .client_for(Some(&id))

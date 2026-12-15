@@ -627,6 +627,9 @@ settings-account-nickname = Nazwa
 settings-account-nickname-detail = Wyświetlana na pasku bocznym zamiast adresu. Nigdy nie jest wysyłana.
 settings-account-color = Kolor
 settings-account-color-detail = Barwi zaznaczenie na pasku bocznym, gdy wyświetlane jest to konto.
+settings-account-all-inboxes = Pokaż we Wszystkich odebranych
+settings-account-all-inboxes-detail = Jego odebrane są we Wszystkich odebranych razem z innymi kontami. Wyłączone: jego poczta jest tylko w jego własnych Odebranych.
+settings-account-all-inboxes-last = Jedyne konto pozostałe we Wszystkich odebranych zostaje w nich.
 # The group title above signing in again.
 settings-account-sign-in = Logowanie
 settings-account-change-servers = Zmień serwery

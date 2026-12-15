@@ -32,9 +32,17 @@ struct Entry {
 pub struct Pending {
     entries: HashMap<Key, Entry>,
     made: u64,
+    /// The accounts left out of All inboxes (`all_inboxes`): their changes are not put in
+    /// every account's inboxes.
+    left_out: Vec<String>,
 }
 
 impl Pending {
+    /// The accounts All inboxes leaves out now (`AllInboxes::left_out`).
+    pub fn leave_out(&mut self, accounts: Vec<String>) {
+        self.left_out = accounts;
+    }
+
     fn put(&mut self, view: View, account: &str, thread: String, mail: Option<Mail>) {
         self.made += 1;
         self.entries.insert(
@@ -101,11 +109,14 @@ impl Pending {
             return;
         }
         let every = matches!(view, View::Every(_));
+        let pooled = crate::all_inboxes::pooled(view);
         let base = view.base();
+        let left_out = &self.left_out;
         let mut ours: Vec<(&Key, &Entry)> = self
             .entries
             .iter()
             .filter(|((v, account, _), _)| *v == base && (every || account == shown))
+            .filter(|((_, account, _), _)| !(pooled && left_out.contains(account)))
             .collect();
         if ours.is_empty() {
             return;
@@ -326,6 +337,22 @@ mod tests {
         let mut m = mail(id, at);
         m.account = Some(account.into());
         m
+    }
+
+    #[test]
+    fn new_mail_of_an_account_left_out_stays_out_of_all_inboxes() {
+        let mut pending = Pending::default();
+        pending.leave_out(vec!["b".into()]);
+        pending.add(View::Inbox, "a", &mail("t1", 10));
+        pending.add(View::Inbox, "b", &mail("t2", 20));
+        let whose = |m: &Mail| m.account.clone().unwrap_or_else(|| "a".into());
+        let mut all = Vec::new();
+        pending.apply(View::ALL_INBOXES, "a", &mut all, false, |_| false, whose);
+        assert_eq!(ids(&all), ["t1"]);
+        // Its own Inbox still has it.
+        let mut theirs = Vec::new();
+        pending.apply(View::Inbox, "b", &mut theirs, false, |_| false, whose);
+        assert_eq!(ids(&theirs), ["t2"]);
     }
 
     #[test]

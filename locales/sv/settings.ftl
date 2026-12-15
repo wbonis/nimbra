@@ -604,6 +604,9 @@ settings-account-nickname = Namn
 settings-account-nickname-detail = Visas i sidofältet i stället för adressen. Skickas aldrig.
 settings-account-color = Färg
 settings-account-color-detail = Färgar det markerade i sidofältet medan det här kontot visas.
+settings-account-all-inboxes = Visa i Alla inkorgar
+settings-account-all-inboxes-detail = Dess inkorg visas i Alla inkorgar tillsammans med de andra kontonas. Av: dess e-post finns bara i dess egen Inkorg.
+settings-account-all-inboxes-last = Det enda kontot kvar i Alla inkorgar stannar där.
 # The group title above signing in again.
 settings-account-sign-in = Inloggning
 settings-account-change-servers = Ändra servrar
