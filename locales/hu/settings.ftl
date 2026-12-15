@@ -469,6 +469,8 @@ settings-notification-pictures = Feladók képeinek mutatása
 settings-notification-buttons = Értesítések gombjai
 settings-badge = Jelvény az alkalmazásikonon
 settings-badge-counts = A jelvény számlálója
+settings-badge-all-inboxes = Csak az Összes bejövő számolása
+settings-badge-all-inboxes-detail = Azok a fiókok nélkül, amelyeknél a Megjelenítés az Összes bejövőben ki van kapcsolva.
 
 # Settings › Privacy & Security
 
@@ -604,6 +606,9 @@ settings-account-color-detail = Ezzel a színnel jelöli a kijelölést az oldal
 settings-account-all-inboxes = Megjelenítés az Összes bejövőben
 settings-account-all-inboxes-detail = A bejövő levelei az Összes bejövőben jelennek meg a többi fiókéval együtt. Kikapcsolva a levelei csak a saját Bejövőjében vannak.
 settings-account-all-inboxes-last = Az Összes bejövőben maradt egyetlen fiók ott marad.
+settings-account-notify = Értesítés új levelekről
+settings-account-notify-detail = Kikapcsolva a fiók új levelei nem küldenek értesítést. A visszatérő elhalasztott levelek igen.
+settings-account-notify-off = Az értesítések minden fióknál ki vannak kapcsolva az Értesítésekben.
 # The group title above signing in again.
 settings-account-sign-in = Bejelentkezés
 settings-account-change-servers = Szerverek módosítása

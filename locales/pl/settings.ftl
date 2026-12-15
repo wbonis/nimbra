@@ -484,6 +484,8 @@ settings-notification-pictures = Pokazuj zdjęcia nadawców
 settings-notification-buttons = Przyciski powiadomień
 settings-badge = Plakietka na ikonie aplikacji
 settings-badge-counts = Liczby na plakietce
+settings-badge-all-inboxes = Licz tylko Wszystkie odebrane
+settings-badge-all-inboxes-detail = Bez kont, które mają wyłączone Pokaż we Wszystkich odebranych.
 
 # Settings › Privacy & Security
 
@@ -627,6 +629,9 @@ settings-account-color-detail = Barwi zaznaczenie na pasku bocznym, gdy wyświet
 settings-account-all-inboxes = Pokaż we Wszystkich odebranych
 settings-account-all-inboxes-detail = Jego odebrane są we Wszystkich odebranych razem z innymi kontami. Wyłączone: jego poczta jest tylko w jego własnych Odebranych.
 settings-account-all-inboxes-last = Jedyne konto pozostałe we Wszystkich odebranych zostaje w nich.
+settings-account-notify = Powiadamiaj o nowej poczcie
+settings-account-notify-detail = Wyłączone: nowa poczta tego konta nie wysyła powiadomień. Odłożona poczta, która wraca, nadal tak.
+settings-account-notify-off = Powiadomienia są wyłączone dla wszystkich kont w Powiadomieniach.
 # The group title above signing in again.
 settings-account-sign-in = Logowanie
 settings-account-change-servers = Zmień serwery

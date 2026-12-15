@@ -73,11 +73,11 @@ use scheduled_view::{SCHEDULED_LABEL, scheduled_row};
 mod menus;
 use menus::*;
 
+#[path = "account_choices.rs"]
+mod account_choices;
+
 #[path = "accounts.rs"]
 mod accounts;
-
-#[path = "all_inboxes_choice.rs"]
-mod all_inboxes_choice;
 
 #[path = "apple_contacts.rs"]
 mod apple_contacts;
@@ -1665,9 +1665,12 @@ pub struct Nimbra {
     swipes: crate::swipe::Swipes,
     /// The desktop's own sidebar preferences (`sidebar_prefs`).
     pub(super) sidebar_prefs: crate::sidebar_prefs::SidebarPrefs,
-    /// The accounts All inboxes lists (`all_inboxes.rs`). Change it through
-    /// `set_in_all_inboxes`, which tells `pending` too.
+    /// The accounts All inboxes lists, and whether the badge counts only them
+    /// (`all_inboxes.rs`). Change it through `account_choices.rs`, which tells `pending`
+    /// and the badge too.
     pub(super) all_inboxes: crate::all_inboxes::AllInboxes,
+    /// The accounts whose new mail notifies (`notify_accounts.rs`).
+    pub(super) notify_accounts: crate::notify_accounts::NotifyAccounts,
     swiping: swiping::Swiping,
     list_grab: Option<(f32, f32)>,
     /// Dragging the sidebar's right edge: where the pointer started, and the width then.
@@ -2292,6 +2295,7 @@ impl Nimbra {
             swipes: crate::swipe::load(),
             sidebar_prefs: crate::sidebar_prefs::load(),
             all_inboxes: crate::all_inboxes::load(),
+            notify_accounts: crate::notify_accounts::load(),
             swiping: Default::default(),
             list_grab: None,
             sidebar_grab: None,

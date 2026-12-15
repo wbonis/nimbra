@@ -469,6 +469,8 @@ settings-notification-pictures = Toon foto’s van afzenders
 settings-notification-buttons = Knoppen in meldingen
 settings-badge = Badge op appsymbool
 settings-badge-counts = Aantal in badge
+settings-badge-all-inboxes = Alleen Alle inboxen tellen
+settings-badge-all-inboxes-detail = Zonder de accounts waarbij Tonen in Alle inboxen uit staat.
 
 # Settings › Privacy & Security
 
@@ -604,6 +606,9 @@ settings-account-color-detail = Kleurt de selectie in de zijbalk zolang dit acco
 settings-account-all-inboxes = Tonen in Alle inboxen
 settings-account-all-inboxes-detail = Zijn inbox staat in Alle inboxen, samen met die van de andere accounts. Uit: zijn mail staat alleen in zijn eigen Inbox.
 settings-account-all-inboxes-last = Het enige account dat nog in Alle inboxen staat, blijft erin.
+settings-account-notify = Meld nieuwe e-mail
+settings-account-notify-detail = Uit: nieuwe e-mail van dit account geeft geen melding. Uitgestelde e-mail die terugkomt wel.
+settings-account-notify-off = Meldingen staan in Meldingen uit voor alle accounts.
 # The group title above signing in again.
 settings-account-sign-in = Inloggen
 settings-account-change-servers = Servers wijzigen

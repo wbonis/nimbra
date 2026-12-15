@@ -1,4 +1,5 @@
-//! Which accounts All inboxes lists (Settings › an account › Show in All inboxes), kept in
+//! Which accounts All inboxes lists (Settings › an account › Show in All inboxes), and
+//! whether the Dock badge counts only them (Settings › Notifications), kept in
 //! `all_inboxes.json` in the data folder. Only the desktop app has it, so it is not in the
 //! shared settings. Every account is in All inboxes unless it was left out here.
 
@@ -11,6 +12,8 @@ use crate::mail::View;
 pub struct AllInboxes {
     /// The accounts left out of All inboxes (and every account's split tabs), by id.
     pub left_out: Vec<String>,
+    /// The Dock badge counts only the accounts in All inboxes; off, every account.
+    pub badge: bool,
 }
 
 impl AllInboxes {
@@ -26,6 +29,11 @@ impl AllInboxes {
         !pooled(view) || self.includes(account)
     }
 
+    /// Whether the Dock badge counts `account`'s unread.
+    pub fn badge_counts(&self, account: &str) -> bool {
+        !self.badge || self.includes(account)
+    }
+
     /// The same with `account` put in All inboxes or left out of it, of `accounts` (the
     /// accounts signed in). The last account in it is never left out: All inboxes would
     /// list nothing.
@@ -39,7 +47,11 @@ impl AllInboxes {
         if !included && !self.is_last(account, accounts) {
             left_out.push(account.to_string());
         }
-        AllInboxes { left_out }.kept_to(accounts)
+        AllInboxes {
+            left_out,
+            badge: self.badge,
+        }
+        .kept_to(accounts)
     }
 
     /// The same for `accounts` (the accounts signed in): ids no longer among them are
@@ -57,6 +69,7 @@ impl AllInboxes {
             .any(|id| !left_out.iter().any(|out| out == id));
         AllInboxes {
             left_out: if any_in { left_out } else { Vec::new() },
+            badge: self.badge,
         }
     }
 
@@ -75,40 +88,17 @@ pub fn pooled(view: View) -> bool {
     view.is_every() && nimbra_core::listing::inbox_like(view)
 }
 
-fn path() -> Option<std::path::PathBuf> {
-    crate::folders::data_file("all_inboxes.json")
-}
+const FILE: &str = "all_inboxes.json";
 
 /// The saved choice; every account in All inboxes where none is saved (or the file isn't
 /// understood).
 pub fn load() -> AllInboxes {
-    crate::window_frame::kept()
-        .then(path)
-        .flatten()
-        .and_then(|path| std::fs::read(path).ok())
-        .map(|bytes| parse(&bytes))
-        .unwrap_or_default()
+    crate::prefs_file::load(FILE)
 }
 
-fn parse(bytes: &[u8]) -> AllInboxes {
-    serde_json::from_slice(bytes).unwrap_or_default()
-}
-
-/// Saves it, written whole or not at all. Blocking: call it off the main thread.
+/// Blocking: call it off the main thread.
 pub fn save(prefs: &AllInboxes) {
-    let Some(path) = path().filter(|_| crate::window_frame::kept()) else {
-        return;
-    };
-    let partial = path.with_extension("json.partial");
-    let written = path
-        .parent()
-        .map_or(Ok(()), std::fs::create_dir_all)
-        .and_then(|()| serde_json::to_vec(prefs).map_err(std::io::Error::other))
-        .and_then(|json| std::fs::write(&partial, json))
-        .and_then(|()| std::fs::rename(&partial, &path));
-    if written.is_err() {
-        log::warn!("could not save which accounts All inboxes lists");
-    }
+    crate::prefs_file::save(FILE, prefs);
 }
 
 #[cfg(test)]
@@ -119,7 +109,7 @@ mod tests {
 
     #[test]
     fn every_account_is_in_all_inboxes_until_left_out() {
-        let prefs = parse(b"not json");
+        let prefs: AllInboxes = crate::prefs_file::parse(b"not json");
         assert!(ACCOUNTS.iter().all(|id| prefs.includes(id)));
         let prefs = prefs.with("b", false, &ACCOUNTS);
         assert!(!prefs.includes("b"));
@@ -152,6 +142,7 @@ mod tests {
     fn signing_out_the_last_account_in_all_inboxes_puts_every_one_back() {
         let prefs = AllInboxes {
             left_out: vec!["b".into(), "c".into()],
+            ..Default::default()
         };
         let prefs = prefs.with("", true, &["b", "c"]);
         assert!(prefs.left_out.is_empty());
@@ -161,8 +152,22 @@ mod tests {
     fn accounts_signed_out_since_are_forgotten() {
         let prefs = AllInboxes {
             left_out: vec!["gone".into(), "b".into()],
+            badge: true,
         };
         let prefs = prefs.with("c", false, &ACCOUNTS);
+        assert!(prefs.badge);
         assert_eq!(prefs.left_out, ["b", "c"]);
+    }
+
+    #[test]
+    fn the_badge_counts_every_account_unless_it_follows_all_inboxes() {
+        let prefs = AllInboxes::default().with("b", false, &ACCOUNTS);
+        assert!(prefs.badge_counts("b"));
+        let prefs = AllInboxes {
+            badge: true,
+            ..prefs
+        };
+        assert!(!prefs.badge_counts("b"));
+        assert!(prefs.badge_counts("c"));
     }
 }

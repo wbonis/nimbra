@@ -469,6 +469,8 @@ settings-notification-pictures = Gönderen resimlerini göster
 settings-notification-buttons = Bildirim düğmeleri
 settings-badge = Uygulama simgesinde sayı göster
 settings-badge-counts = Sayılan klasörler
+settings-badge-all-inboxes = Yalnızca Tüm gelen kutularını say
+settings-badge-all-inboxes-detail = Tüm gelen kutularında göster ayarı kapalı olan hesaplar hariç.
 
 # Settings › Privacy & Security
 
@@ -604,6 +606,9 @@ settings-account-color-detail = Bu hesap gösterilirken kenar çubuğundaki seç
 settings-account-all-inboxes = Tüm gelen kutularında göster
 settings-account-all-inboxes-detail = Gelen kutusu, diğer hesaplarınkiyle birlikte Tüm gelen kutularında listelenir. Kapalıyken postaları yalnızca kendi Gelen Kutusundadır.
 settings-account-all-inboxes-last = Tüm gelen kutularında kalan tek hesap orada kalır.
+settings-account-notify = Yeni postalar için bildirim gönder
+settings-account-notify-detail = Kapalıyken bu hesabın yeni postaları bildirim göndermez. Ertelenip geri gelen postalar yine gönderir.
+settings-account-notify-off = Bildirimler, Bildirimler bölümünde tüm hesaplar için kapalı.
 # The group title above signing in again.
 settings-account-sign-in = Oturum açma
 settings-account-change-servers = Sunucuları değiştir

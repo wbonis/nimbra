@@ -483,6 +483,8 @@ settings-notification-pictures = Показувати зображення ві�
 settings-notification-buttons = Кнопки сповіщень
 settings-badge = Значок на іконці програми
 settings-badge-counts = Що рахує значок
+settings-badge-all-inboxes = Рахувати лише Усі вхідні
+settings-badge-all-inboxes-detail = Без облікових записів, у яких вимкнено «Показувати в Усіх вхідних».
 
 # Settings › Privacy & Security
 
@@ -626,6 +628,9 @@ settings-account-color-detail = Забарвлює виділення на бі�
 settings-account-all-inboxes = Показувати в Усіх вхідних
 settings-account-all-inboxes-detail = Його вхідні показуються в Усіх вхідних разом з іншими обліковими записами. Якщо вимкнено, його пошта лише в його власних Вхідних.
 settings-account-all-inboxes-last = Єдиний обліковий запис, що лишився в Усіх вхідних, лишається в них.
+settings-account-notify = Сповіщати про нову пошту
+settings-account-notify-detail = Якщо вимкнено, нова пошта цього облікового запису не надсилає сповіщень. Відкладена пошта, що повертається, надсилає.
+settings-account-notify-off = Сповіщення вимкнено для всіх облікових записів у розділі «Сповіщення».
 # The group title above signing in again.
 settings-account-sign-in = Вхід
 settings-account-change-servers = Змінити сервери
