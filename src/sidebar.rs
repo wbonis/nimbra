@@ -1246,12 +1246,6 @@ impl Nimbra {
                 self.account_unread.get(id).copied().unwrap_or(0)
             }
         };
-        let all_unread: u32 = self
-            .settings
-            .accounts
-            .iter()
-            .map(|a| unread_of(&a.id))
-            .sum();
         // An account's row: its inbox, and with Badge counts: All folders its own folders
         // too, as the Dock counts them, so mail filed away in another account shows.
         let row_unread = |id: &str| -> u32 {
@@ -1788,7 +1782,7 @@ impl Nimbra {
                         t,
                         "inbox",
                         &t!("sidebar-all-inboxes"),
-                        Some(all_unread).filter(|n| *n > 0).map(|n| n.to_string()),
+                        self.every_count(View::ALL_INBOXES),
                         self.mailbox.is_every(),
                         None,
                     )
