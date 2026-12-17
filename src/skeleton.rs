@@ -185,7 +185,18 @@ impl Nimbra {
                 let under = if text.own_lines {
                     vec![
                         line(text.second).child(subject),
-                        line(text.second).child(snippet),
+                        div()
+                            .h(dp(text.second * 2.))
+                            .flex()
+                            .flex_col()
+                            .justify_between()
+                            .child(snippet)
+                            .child(ink(
+                                relative(mail.snippet * 0.72),
+                                10.,
+                                text.second,
+                                soft,
+                            )),
                     ]
                 } else {
                     vec![line(text.second).child(subject).child(snippet)]

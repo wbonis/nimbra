@@ -931,6 +931,29 @@ impl Nimbra {
             )
     }
 
+    /// The colour at the left of a row in a list of several accounts: the one chosen for
+    /// that account, or a fixed colour of its place in the sidebar when none is.
+    fn account_stripe(&self, mail: &Mail) -> Option<Hsla> {
+        if !self.mailbox.is_every() || self.settings.accounts.len() < 2 {
+            return None;
+        }
+        let id = self.account_of(mail);
+        let index = self
+            .settings
+            .accounts
+            .iter()
+            .position(|account| account.id == id)?;
+        let chosen = self.settings.accounts[index]
+            .color
+            .as_deref()
+            .and_then(crate::theme::hex_color);
+        chosen.or_else(|| {
+            nimbra_core::label_colors::PALETTE
+                .get(index % nimbra_core::label_colors::PALETTE.len())
+                .and_then(|(_, hex)| crate::theme::hex_color(hex))
+        })
+    }
+
     fn row(&self, t: &Theme, i: usize, cx: &mut Context<Self>) -> Stateful<Div> {
         let m = &self.mails[i];
         // Snoozed here: a clock (a bell for a reminder) and the day it comes back.
@@ -1031,10 +1054,10 @@ impl Nimbra {
         // A search's words, lit in its rows; the preview starts where they are found.
         let found: &[String] = if search { &self.search_words } else { &[] };
         let sender = m.shown_sender(self.mailbox.base() == View::Drafts);
-        // On a line of its own the start of the email has the whole line; beside the
-        // subject, what the subject leaves.
+        // On lines of its own the start of the email wraps to two lines, as Airmail's
+        // preview does; beside the subject, what the subject leaves.
         let snippet_max = if text.own_lines {
-            line
+            line.saturating_mul(2)
         } else {
             line.saturating_sub(subject.chars().count() + 2 + files.unwrap_or(0))
         };
@@ -1046,12 +1069,18 @@ impl Nimbra {
 
         // Long subjects shrink with an ellipsis instead of spilling out of the row; the
         // snippet takes what is left, or a line of its own.
+        // Unread: the subject is the bold line, in the same colour as the sender. Read
+        // mail keeps it quieter.
         let subject = div()
             .min_w(dp(0.))
             .whitespace_nowrap()
             .overflow_hidden()
-            .font_weight(FontWeight::MEDIUM)
-            .text_color(if selected { t.text } else { t.text2 })
+            .font_weight(if m.unread {
+                FontWeight::BOLD
+            } else {
+                FontWeight::MEDIUM
+            })
+            .text_color(if m.unread || selected { t.text } else { t.text2 })
             .child(lit(t, subject, found));
         // The paperclip keeps its size; the line keeps its height.
         let files = files.map(|_| {
@@ -1063,11 +1092,11 @@ impl Nimbra {
                 .child(attachment_pill(t))
         });
         let snippet = div()
-            .flex_1()
             .min_w(dp(0.))
-            .whitespace_nowrap()
             .overflow_hidden()
             .text_color(t.text3)
+            .when(!text.own_lines, |d| d.flex_1().whitespace_nowrap())
+            .when(text.own_lines, |d| d.whitespace_normal().line_clamp(2))
             .child(lit(t, snippet, found));
         // On one line, between the sender's column and the time; else the lines under it.
         let line_of = |height: f32| div().flex().items_center().h(dp(height)).gap(dp(6.));
@@ -1079,7 +1108,8 @@ impl Nimbra {
             )
         } else if text.own_lines {
             let first = line_of(text.second).child(subject).children(files);
-            (None, vec![first, line_of(text.second).child(snippet)])
+            let preview = div().h(dp(text.second * 2.)).min_w(dp(0.)).child(snippet);
+            (None, vec![first, preview])
         } else {
             let words = line_of(text.second).child(subject).children(files);
             (None, vec![words.child(snippet)])
@@ -1159,16 +1189,29 @@ impl Nimbra {
                 super::drag_threads::ROWS,
                 row_id(m, self.account_of(m)) as u64,
             ))
+            // Flush with the list's left edge, and up through the gap, so one account's
+            // rows read as a single bar.
+            .when_some(self.account_stripe(m), |d, color| {
+                d.child(
+                    div()
+                        .absolute()
+                        .left(dp(-LIST_LEFT))
+                        .top(dp(-SLOT_GAP))
+                        .w(dp(ACCOUNT_STRIPE))
+                        .h(dp(text.height() + SLOT_GAP))
+                        .bg(color),
+                )
+            })
             // The unread dot sits in the padding, so the avatar has the same space either side.
             .when(m.unread, |d| {
                 d.child(
                     div()
                         .absolute()
-                        .left(dp((ROW_PAD - 6.) / 2.))
+                        .left(dp((ROW_PAD - UNREAD_DOT) / 2.))
                         // Level with the avatar's middle: the row's padding, then half of
                         // the lines it is beside.
-                        .top(dp(text.pad + text.beside() / 2. - 3.))
-                        .size(dp(6.))
+                        .top(dp(text.pad + text.beside() / 2. - UNREAD_DOT / 2.))
+                        .size(dp(UNREAD_DOT))
                         .rounded_full()
                         .bg(t.violet),
                 )
@@ -2437,10 +2480,14 @@ pub(super) struct ZeroInputs {
 
 /// The space either side of a row's avatar, and at the row's right.
 pub(super) const ROW_PAD: f32 = 14.;
+/// The unread mark left of the avatar.
+const UNREAD_DOT: f32 = 8.;
 
 /// The list header's margins: All / Unread and Compose sit this far from the lines either
 /// side, as far as the reading toolbar's first icon does from its edge.
 pub(super) const LIST_LEFT: f32 = 18.;
+/// The account colour at the left edge of a mixed list, as Airmail's.
+const ACCOUNT_STRIPE: f32 = 4.;
 
 pub(super) const LIST_RIGHT: f32 = 18.;
 
@@ -2618,7 +2665,7 @@ pub(super) struct RowText {
     pub(super) first: f32,
     pub(super) second: f32,
     /// The subject and the start of the email on lines of their own (Settings ›
-    /// Appearance): a third line, as tall as the second.
+    /// Appearance): the subject, then the preview on two lines, each as tall as the second.
     pub(super) own_lines: bool,
     /// Comfortable and Compact density: the subject beside the sender, on one line.
     pub(super) one_line: bool,
@@ -2684,8 +2731,9 @@ impl RowText {
 
     /// The row's height: its padding, its lines and the gaps between them.
     pub(super) fn height(self) -> f32 {
+        // The preview wraps to two lines under the subject.
         let third = if self.own_lines {
-            LINE_GAP + self.second
+            LINE_GAP + self.second * 2.
         } else {
             0.
         };
@@ -3385,9 +3433,9 @@ mod tests {
     fn rows_grow_with_the_mail_text_size_and_default_is_row_h() {
         use crate::settings::TextSize;
         assert_eq!(RowText::of(TextSize::Default).height(), ROW_H);
-        // The subject and the start of the email on lines of their own: one line more.
+        // The subject on its own line, and the start of the email on two under it.
         let own = RowText::of(TextSize::Default).with_own_lines(true);
-        assert_eq!(own.height(), ROW_H + LINE_GAP + own.second);
+        assert_eq!(own.height(), ROW_H + LINE_GAP + own.second * 2.);
         let sizes = [
             TextSize::Small,
             TextSize::Default,
