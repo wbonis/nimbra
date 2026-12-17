@@ -1088,9 +1088,9 @@ impl Nimbra {
             .font_weight(if m.unread {
                 FontWeight::BOLD
             } else {
-                FontWeight::MEDIUM
+                FontWeight::NORMAL
             })
-            .text_color(if m.unread || selected { t.text } else { t.text2 })
+            .text_color(if m.unread { t.text } else { t.text3 })
             .child(lit(t, subject, found));
         // The paperclip keeps its size; the line keeps its height.
         let files = files.map(|_| {
@@ -1252,7 +1252,12 @@ impl Nimbra {
                             .h(dp(text.first))
                             .map(|d| {
                                 let name = div()
-                                    .font_weight(FontWeight::SEMIBOLD)
+                                    .font_weight(if m.unread {
+                                        FontWeight::SEMIBOLD
+                                    } else {
+                                        FontWeight::NORMAL
+                                    })
+                                    .text_color(if m.unread { t.text } else { t.text3 })
                                     .min_w(dp(0.))
                                     .whitespace_nowrap()
                                     .overflow_hidden()
@@ -1329,7 +1334,10 @@ impl Nimbra {
                                         },
                                     ))
                                     .when(snoozed.is_none() && scheduled_at.is_none(), |d| {
-                                        d.child(mono(m.time.clone(), t.text3))
+                                        d.child(mono(
+                                            m.time.clone(),
+                                            if m.unread { t.text2 } else { t.text3 },
+                                        ))
                                     })
                                     .when(quick, |d| d.group_hover("row", |s| s.invisible())),
                             )
