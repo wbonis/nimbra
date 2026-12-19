@@ -5574,7 +5574,7 @@ impl SettingsWindow {
         cx: &mut Context<Self>,
     ) -> Option<AnyElement> {
         let owner = self.owner.read(cx);
-        let accounts = owner.account_ids();
+        let accounts = owner.on_account_ids();
         if accounts.len() < 2 {
             return None;
         }

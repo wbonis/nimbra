@@ -34,52 +34,62 @@ impl AllInboxes {
         !self.badge || self.includes(account)
     }
 
-    /// The same with `account` put in All inboxes or left out of it, of `accounts` (the
-    /// accounts signed in). The last account in it is never left out: All inboxes would
-    /// list nothing.
-    pub fn with(&self, account: &str, included: bool, accounts: &[&str]) -> AllInboxes {
+    /// The same with `account` put in All inboxes or left out of it, of `signed_in` (the
+    /// accounts signed in) and `on` (those of them turned on). The last account on in it is
+    /// never left out: All inboxes would list nothing.
+    pub fn with(
+        &self,
+        account: &str,
+        included: bool,
+        signed_in: &[&str],
+        on: &[&str],
+    ) -> AllInboxes {
         let mut left_out: Vec<String> = self
             .left_out
             .iter()
             .filter(|id| *id != account)
             .cloned()
             .collect();
-        if !included && !self.is_last(account, accounts) {
+        if !included && !self.is_last(account, on) {
             left_out.push(account.to_string());
         }
         AllInboxes {
             left_out,
             badge: self.badge,
         }
-        .kept_to(accounts)
+        .kept_to(signed_in, on)
     }
 
-    /// The same for `accounts` (the accounts signed in): ids no longer among them are
-    /// dropped, and with none of them left in All inboxes (the last one in it signed out,
-    /// a backup from elsewhere), every account is.
-    pub fn kept_to(&self, accounts: &[&str]) -> AllInboxes {
+    /// The same for `signed_in` (the accounts signed in) and `on` (those of them turned
+    /// on): ids no longer signed in are dropped, an account turned off keeps its choice, and
+    /// with no account on left in All inboxes (the last one in it signed out or turned off,
+    /// a backup from elsewhere), every account on is.
+    pub fn kept_to(&self, signed_in: &[&str], on: &[&str]) -> AllInboxes {
         let left_out: Vec<String> = self
             .left_out
             .iter()
-            .filter(|id| accounts.contains(&id.as_str()))
+            .filter(|id| signed_in.contains(&id.as_str()))
             .cloned()
             .collect();
-        let any_in = accounts
-            .iter()
-            .any(|id| !left_out.iter().any(|out| out == id));
+        let any_in = on.iter().any(|id| !left_out.iter().any(|out| out == id));
+        let left_out = if any_in {
+            left_out
+        } else {
+            left_out
+                .into_iter()
+                .filter(|id| !on.contains(&id.as_str()))
+                .collect()
+        };
         AllInboxes {
-            left_out: if any_in { left_out } else { Vec::new() },
+            left_out,
             badge: self.badge,
         }
     }
 
-    /// Whether `account` is the only account of `accounts` still in All inboxes, so it
-    /// cannot be left out.
-    pub fn is_last(&self, account: &str, accounts: &[&str]) -> bool {
-        self.includes(account)
-            && accounts
-                .iter()
-                .all(|id| *id == account || !self.includes(id))
+    /// Whether `account` is the only account of `on` (the accounts turned on) still in All
+    /// inboxes, so it cannot be left out.
+    pub fn is_last(&self, account: &str, on: &[&str]) -> bool {
+        self.includes(account) && on.iter().all(|id| *id == account || !self.includes(id))
     }
 }
 
@@ -111,15 +121,15 @@ mod tests {
     fn every_account_is_in_all_inboxes_until_left_out() {
         let prefs: AllInboxes = crate::prefs_file::parse(b"not json");
         assert!(ACCOUNTS.iter().all(|id| prefs.includes(id)));
-        let prefs = prefs.with("b", false, &ACCOUNTS);
+        let prefs = prefs.with("b", false, &ACCOUNTS, &ACCOUNTS);
         assert!(!prefs.includes("b"));
         assert!(prefs.includes(""));
-        assert!(prefs.with("b", true, &ACCOUNTS).includes("b"));
+        assert!(prefs.with("b", true, &ACCOUNTS, &ACCOUNTS).includes("b"));
     }
 
     #[test]
     fn only_every_accounts_inboxes_leave_an_account_out() {
-        let prefs = AllInboxes::default().with("b", false, &ACCOUNTS);
+        let prefs = AllInboxes::default().with("b", false, &ACCOUNTS, &ACCOUNTS);
         assert!(!prefs.lists(View::ALL_INBOXES, "b"));
         assert!(!prefs.lists(View::every(View::Primary), "b"));
         assert!(prefs.lists(View::every(View::Sent), "b"));
@@ -130,10 +140,10 @@ mod tests {
     #[test]
     fn the_last_account_in_all_inboxes_stays_in_it() {
         let prefs = AllInboxes::default()
-            .with("b", false, &ACCOUNTS)
-            .with("c", false, &ACCOUNTS);
+            .with("b", false, &ACCOUNTS, &ACCOUNTS)
+            .with("c", false, &ACCOUNTS, &ACCOUNTS);
         assert!(prefs.is_last("", &ACCOUNTS));
-        let prefs = prefs.with("", false, &ACCOUNTS);
+        let prefs = prefs.with("", false, &ACCOUNTS, &ACCOUNTS);
         assert!(prefs.includes(""));
         assert_eq!(prefs.left_out, ["b", "c"]);
     }
@@ -144,7 +154,7 @@ mod tests {
             left_out: vec!["b".into(), "c".into()],
             ..Default::default()
         };
-        let prefs = prefs.with("", true, &["b", "c"]);
+        let prefs = prefs.with("", true, &["b", "c"], &["b", "c"]);
         assert!(prefs.left_out.is_empty());
     }
 
@@ -154,14 +164,14 @@ mod tests {
             left_out: vec!["gone".into(), "b".into()],
             badge: true,
         };
-        let prefs = prefs.with("c", false, &ACCOUNTS);
+        let prefs = prefs.with("c", false, &ACCOUNTS, &ACCOUNTS);
         assert!(prefs.badge);
         assert_eq!(prefs.left_out, ["b", "c"]);
     }
 
     #[test]
     fn the_badge_counts_every_account_unless_it_follows_all_inboxes() {
-        let prefs = AllInboxes::default().with("b", false, &ACCOUNTS);
+        let prefs = AllInboxes::default().with("b", false, &ACCOUNTS, &ACCOUNTS);
         assert!(prefs.badge_counts("b"));
         let prefs = AllInboxes {
             badge: true,
@@ -169,5 +179,37 @@ mod tests {
         };
         assert!(!prefs.badge_counts("b"));
         assert!(prefs.badge_counts("c"));
+    }
+
+    #[test]
+    fn an_account_turned_off_does_not_keep_the_last_one_on_in_all_inboxes() {
+        // "c" is signed in but turned off: "" is the last account on in All inboxes.
+        let on = ["", "b"];
+        let prefs = AllInboxes::default().with("b", false, &ACCOUNTS, &on);
+        assert!(prefs.is_last("", &on));
+        let prefs = prefs.with("", false, &ACCOUNTS, &on);
+        assert!(prefs.includes(""));
+    }
+
+    #[test]
+    fn an_account_turned_off_keeps_its_choice() {
+        let prefs = AllInboxes {
+            left_out: vec!["c".into()],
+            ..Default::default()
+        };
+        let prefs = prefs.with("b", false, &ACCOUNTS, &["", "b"]);
+        assert_eq!(prefs.left_out, ["c", "b"]);
+    }
+
+    #[test]
+    fn turning_off_the_last_account_in_all_inboxes_puts_the_ones_on_back() {
+        // Only "" was in, and it is now turned off: "b" comes back, "c" (off) stays out.
+        let prefs = AllInboxes {
+            left_out: vec!["b".into(), "c".into()],
+            ..Default::default()
+        };
+        let prefs = prefs.kept_to(&ACCOUNTS, &["b"]);
+        assert_eq!(prefs.left_out, ["c"]);
+        assert!(prefs.includes("b"));
     }
 }

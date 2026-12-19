@@ -28,6 +28,18 @@ impl Nimbra {
             .collect()
     }
 
+    /// The ids of the accounts turned on, of those signed in.
+    pub(super) fn on_account_ids(&self) -> Vec<&str> {
+        self.settings.on_accounts().map(|a| a.id.as_str()).collect()
+    }
+
+    /// The choice for All inboxes kept to the accounts signed in and turned on now
+    /// (`AllInboxes::kept_to`).
+    pub(super) fn all_inboxes_kept(&self) -> crate::all_inboxes::AllInboxes {
+        self.all_inboxes
+            .kept_to(&self.account_ids(), &self.on_account_ids())
+    }
+
     /// Settings › an account › Show in All inboxes: puts `account` in All inboxes or leaves
     /// it out (never the last one in it).
     pub(super) fn set_in_all_inboxes(
@@ -36,9 +48,12 @@ impl Nimbra {
         included: bool,
         cx: &mut Context<Self>,
     ) {
-        let next = self
-            .all_inboxes
-            .with(account, included, &self.account_ids());
+        let next = self.all_inboxes.with(
+            account,
+            included,
+            &self.account_ids(),
+            &self.on_account_ids(),
+        );
         self.set_all_inboxes(next, cx);
     }
 

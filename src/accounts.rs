@@ -1612,7 +1612,7 @@ impl Nimbra {
         self.save_settings(cx);
         // Not left out of All inboxes any more: an account added later may get its id.
         // Every account's mailboxes are listed again just below.
-        let kept = self.all_inboxes.kept_to(&self.account_ids());
+        let kept = self.all_inboxes_kept();
         self.keep_all_inboxes(kept, cx);
         // Every account's mailboxes kept so far still have its mail.
         self.cache.retain(|view, _| !view.is_every());
@@ -1665,6 +1665,9 @@ impl Nimbra {
         }
         self.detach_account(&account);
         self.save_settings(cx);
+        // The last account on in All inboxes: every account on comes back in it.
+        let kept = self.all_inboxes_kept();
+        self.keep_all_inboxes(kept, cx);
         // Every account's mailboxes kept so far still have its mail.
         self.cache.retain(|view, _| !view.is_every());
         // The one open: listed again, or, with one account left on, its inbox.

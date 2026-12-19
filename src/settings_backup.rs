@@ -73,7 +73,7 @@ impl Nimbra {
             crate::app_icon::choose(&icon);
         }
         if let Some(all_inboxes) = part.all_inboxes {
-            let all_inboxes = all_inboxes.kept_to(&self.account_ids());
+            let all_inboxes = all_inboxes.kept_to(&self.account_ids(), &self.on_account_ids());
             self.set_all_inboxes(all_inboxes, cx);
         }
         cx.refresh_windows();
