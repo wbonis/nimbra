@@ -2069,6 +2069,9 @@ pub struct Nimbra {
     /// Threads snoozed from a mailbox that keeps listing them (All Mail, Starred, a label,
     /// search results): what Undo puts back, as `Z` would for a row taken out.
     undo_in_place: Option<Vec<threads::InPlace>>,
+    /// Reminders on threads deleted or reported as spam since launch, each with its account:
+    /// set again if the thread is brought back (`reminder_follows`).
+    reminders_off: Vec<(String, Snooze)>,
     /// The last change Undo could take back when the list went to another mailbox, by
     /// thread (`keep_undo_away`).
     undo_away: Vec<threads::Away>,
@@ -2372,6 +2375,8 @@ pub struct Nimbra {
     /// The open Snooze menu's "Only if nobody replies" switch (off in each new menu, kept
     /// while it goes between its list and its calendar).
     snooze_alert: bool,
+    /// The same for its "Keep in inbox" switch.
+    snooze_keep: bool,
     /// The time a day picked in the Snooze menu's calendar comes back at (hour, minute).
     snooze_time: (u32, u32),
     /// The day last picked in the snooze calendar, while the menu is open.
@@ -3180,6 +3185,7 @@ impl Nimbra {
             waking: HashSet::new(),
             wake_failures: HashMap::new(),
             undo_in_place: None,
+            reminders_off: Vec::new(),
             undo_away: Vec::new(),
             undo_quick: None,
             quick_behind: Vec::new(),
@@ -3420,6 +3426,7 @@ impl Nimbra {
             snooze_reopen: None,
             snooze_anchor: Default::default(),
             snooze_alert: false,
+            snooze_keep: false,
             snooze_time: (9, 0),
             snooze_day: None,
             snooze_keys: None,
@@ -5032,7 +5039,9 @@ impl Nimbra {
     /// copies stay in their inboxes on the server, and are hidden here meanwhile.
     fn snoozed_emails(&self) -> HashMap<crate::dedup::EmailKey, Vec<&str>> {
         let mut emails: HashMap<_, Vec<&str>> = HashMap::new();
-        for snooze in self.snoozed.iter().chain(&self.snoozed_elsewhere) {
+        let all = self.snoozed.iter().chain(&self.snoozed_elsewhere);
+        // One kept in place hides nothing: its thread is still listed.
+        for snooze in all.filter(|s| !s.keep) {
             if let Some(email) = crate::dedup::EmailKey::of_row(&snooze.mail) {
                 let owner = threads::owner_of(snooze, &self.account_id);
                 emails.entry(email).or_default().push(owner);
@@ -7063,7 +7072,7 @@ impl Nimbra {
                 } else {
                     snooze_menu::Mode::List
                 };
-                this.open_snooze_in(None, mode, false, window, cx)
+                this.open_snooze_in(None, mode, snooze_menu::Start::default(), window, cx)
             });
         }
         if let Some(date) = self.send_later_on_start.take() {

@@ -489,6 +489,84 @@ fn a_picked_rows_menu_trashes_every_picked_thread() {
     assert_eq!(rows(&nimbra, cx), ["t2*"]);
 }
 
+/// The open thread's reminder that leaves it in the inbox, if it has one.
+fn kept_until(nimbra: &Entity<Nimbra>, cx: &mut VisualTestContext) -> Option<i64> {
+    nimbra.read_with(cx, |n, _| {
+        let set = n.snoozed.iter().find(|s| s.thread_id == "t1")?;
+        set.keep.then_some(set.until_ms)
+    })
+}
+
+fn choose_more(nimbra: &Entity<Nimbra>, cx: &mut VisualTestContext, action: MoreAction) {
+    toolbar(nimbra, cx, Menu::More);
+    choose(nimbra, cx, Menu::More, |n| {
+        n.more_actions.iter().position(|a| *a == action)
+    });
+}
+
+#[test]
+fn the_more_menu_sets_changes_and_clears_a_reminder() {
+    let fake = inbox();
+    let mut app = gpui::TestAppContext::single();
+    let (_one, nimbra, cx) = signed_in(&mut app, fake.clone());
+    open_the_top(cx);
+    let pick = |cx: &mut VisualTestContext, pressed: &str| {
+        choose_more(&nimbra, cx, MoreAction::RemindKept);
+        let menu = nimbra
+            .read_with(cx, |n, _| n.snooze_window)
+            .expect("the snooze menu opens");
+        cx.cx.simulate_keystrokes(menu.into(), pressed);
+        cx.run_until_parked();
+    };
+    pick(cx, "enter");
+    let first = kept_until(&nimbra, cx).expect("a reminder, its thread kept in the inbox");
+    assert!(fake.labels_of("t1").contains(&"INBOX".to_string()));
+    // Changed to the second time offered; Undo goes back to the first.
+    pick(cx, "down enter");
+    assert!(kept_until(&nimbra, cx).is_some_and(|until| until > first));
+    undo(&nimbra, cx);
+    assert_eq!(kept_until(&nimbra, cx), Some(first));
+    // Cleared, and set again by Undo.
+    choose_more(&nimbra, cx, MoreAction::ClearReminder);
+    assert_eq!(kept_until(&nimbra, cx), None);
+    undo(&nimbra, cx);
+    assert_eq!(kept_until(&nimbra, cx), Some(first));
+    // From Reminders it leaves the list, and Undo lists it again.
+    go_to(&nimbra, cx, View::Reminders);
+    open_the_top(cx);
+    choose_more(&nimbra, cx, MoreAction::ClearReminder);
+    assert!(rows(&nimbra, cx).is_empty());
+    undo(&nimbra, cx);
+    assert_eq!(rows(&nimbra, cx).len(), 1);
+    assert_eq!(kept_until(&nimbra, cx), Some(first));
+}
+
+#[test]
+fn deleting_a_thread_clears_its_reminder_and_undo_sets_it_again() {
+    for change in [mail::Change::Trash, mail::Change::Spam] {
+        let fake = inbox();
+        let mut app = gpui::TestAppContext::single();
+        let (_one, nimbra, cx) = signed_in(&mut app, fake.clone());
+        open_the_top(cx);
+        let until = crate::app::composer::now_ms() + 3_600_000;
+        nimbra.update(cx, |n, cx| {
+            n.put_snoozes(&[0], until, false, true);
+            n.remove_selected(change, cx);
+        });
+        cx.run_until_parked();
+        assert_eq!(kept_until(&nimbra, cx), None, "{change:?}");
+        go_to(&nimbra, cx, View::Reminders);
+        assert!(rows(&nimbra, cx).is_empty(), "{change:?}");
+        undo(&nimbra, cx);
+        assert_eq!(kept_until(&nimbra, cx), Some(until), "{change:?}");
+        let back = change.inverse().expect("undone by its inverse");
+        assert_eq!(
+            asked_of(&fake, "t1"),
+            [format!("{change:?}"), format!("{back:?}")]
+        );
+    }
+}
+
 #[test]
 fn the_more_menu_reports_every_picked_thread_as_spam() {
     let fake = inbox();

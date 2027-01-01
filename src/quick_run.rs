@@ -694,7 +694,7 @@ impl Nimbra {
         if let Some(remind) = action.remind {
             let rows: Vec<usize> = plans.iter().map(|(row, _)| *row).collect();
             let until = remind.when(chrono::Local::now()).timestamp_millis();
-            self.put_snoozes(&rows, until, remind.no_reply());
+            self.put_snoozes(&rows, until, remind.no_reply(), false);
             self.watch_schedule(cx);
             // Again from Snoozed or Reminders: the new time, or off to the other.
             if let base @ (View::Snoozed | View::Reminders) = self.mailbox.base() {

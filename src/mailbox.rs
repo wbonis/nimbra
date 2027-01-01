@@ -2237,12 +2237,34 @@ impl Nimbra {
         cx.notify();
     }
 
+    /// The conversation a snooze of `account` is for, as the open mailbox or an inbox kept in
+    /// memory lists it.
+    fn listed_row(&self, account: &str, item: &Snooze) -> Option<Mail> {
+        let its = |m: &&Mail| {
+            m.id.as_deref() == Some(item.thread_id.as_str()) && self.account_of(m) == account
+        };
+        let open = self.mails.iter().find(its);
+        let kept = || {
+            [View::Inbox, View::ALL_INBOXES]
+                .iter()
+                .filter_map(|view| self.cache.get(view))
+                .find_map(|rows| rows.iter().find(its))
+        };
+        open.or_else(kept).cloned()
+    }
+
     /// A snoozed thread of `account` came back (`wake_due`, or another account's check):
     /// in its inbox now, unread, as a new arrival is (`arrived`); out of Snoozed and
     /// Reminders; and counted in its inbox's unread number, which was read before it woke.
     pub(super) fn woke(&mut self, account: &str, item: &Snooze, cx: &mut Context<Self>) {
         let shown = self.account_id.clone();
-        let mut mail = Mail::from(item.mail.clone());
+        // Kept in place, it can be listed still, with more in it than when it was set.
+        let listed = item.keep.then(|| self.listed_row(account, item)).flatten();
+        let counted_in_inbox = listed
+            .as_ref()
+            .is_some_and(|m| m.unread && m.labels.iter().any(|l| l == "INBOX"));
+        let was_unread = listed.as_ref().map_or(item.mail.unread, |m| m.unread);
+        let mut mail = listed.unwrap_or_else(|| Mail::from(item.mail.clone()));
         mail.unread = true;
         for label in ["INBOX", "UNREAD"] {
             if !mail.labels.iter().any(|l| l == label) {
@@ -2277,10 +2299,9 @@ impl Nimbra {
         }
         // Its inbox has one more unread thread; its other labels too, unless it was unread
         // already (and so counted there).
-        let was_unread = item.mail.unread;
         let counted = |counts: &mut HashMap<String, (u32, u32)>| {
             for label in mail.labels.iter().filter(|l| *l != "UNREAD") {
-                if (label == "INBOX" || !was_unread)
+                if ((label == "INBOX" && !counted_in_inbox) || !was_unread)
                     && let Some((unread, _)) = counts.get_mut(label)
                 {
                     *unread += 1;
@@ -2333,7 +2354,7 @@ impl Nimbra {
         if account == shown {
             counted(&mut self.counts);
         } else {
-            if let Some(unread) = self.account_unread.get_mut(account) {
+            if !counted_in_inbox && let Some(unread) = self.account_unread.get_mut(account) {
                 *unread += 1;
             }
             if let Some(counts) = self.account_counts.get_mut(account) {
@@ -3000,6 +3021,8 @@ impl Nimbra {
                             &format!("acct:{whose}:{}", item.thread_id),
                             &if item.no_reply {
                                 t!("app-mailbox-no-reply-yet")
+                            } else if item.keep {
+                                t!("actions-woke-kept")
                             } else {
                                 t!("app-mailbox-back-from-snooze")
                             },
@@ -4873,6 +4896,7 @@ impl Nimbra {
         let Some(thread) = mail.id.clone() else {
             return;
         };
+        self.reminder_follows(account, &thread, change);
         // This account's copy alone, though the row stands for others' too.
         let mut now = mail.raw_primary();
         match change {

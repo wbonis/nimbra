@@ -127,6 +127,10 @@ actions-menu-restore-message = Diese Nachricht wiederherstellen
 actions-menu-mark-unread-from-here = Ab hier als ungelesen markieren
 actions-menu-translate = Übersetzen
 actions-menu-remind-if-no-reply = Erinnern, wenn keine Antwort kommt
+# A reminder about a conversation that stays in the inbox: a new one, or the one it has.
+actions-menu-remind-me = Erinnern…
+actions-menu-change-reminder = Erinnerung ändern…
+actions-menu-clear-reminder = Erinnerung löschen
 
 # Emptying Spam or Trash. { $name } is the bin's name (actions-bin-spam or actions-bin-trash).
 
@@ -184,6 +188,10 @@ actions-snooze-no-reply-week = Erinnern, wenn in einer Woche keine Antwort kam
 # "tomorrow at 9:00 AM", "Mon 9:00 AM" or "Fri, Nov 21, 9:41 PM".
 actions-snoozed-reminder = Ich hole sie { $when } zurück, falls niemand antwortet
 actions-snoozed-until = Zurückgestellt bis { $when }
+# It stays in the inbox until then.
+actions-snoozed-kept = Ich erinnere dich { $when }
+# The reminder was taken off. Undo sets it again.
+actions-reminder-cleared = Erinnerung gelöscht
 # The same, as a notice: { $said } is one of the two above.
 actions-snoozed-notice = { $said }.
 # The server refused a change (Archive, Star, a move). { $error } is its own explanation, often in
@@ -197,6 +205,8 @@ actions-change-refused =
 # A snoozed conversation coming back: the notification's title.
 actions-woke-no-reply = Noch keine Antwort
 actions-woke-back = Wieder da
+# One that had stayed in the inbox.
+actions-woke-kept = Erinnerung
 # The notice: { $title } is one of the two above, { $subject } the conversation's subject.
 actions-woke-notice = { $title }: { $subject }
 

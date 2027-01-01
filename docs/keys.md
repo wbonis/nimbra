@@ -216,7 +216,7 @@ The Snooze menu (`H`) and Send later's (`⇧⌘↵`) work start to finish withou
 | Where | Key | What it does |
 | --- | --- | --- |
 | The list of times | type `7d`, `2w`, `1h`, `30min`, `16:30`, `2027-01-15`… | A time of your own, shown first and lit (see [Snooze and reminders](guide.md#snooze-and-reminders)) |
-| | `↑` `↓` or `Tab` `⇧Tab` | Move between the typed time, the times, Pick a date and (Snooze) Only if nobody replies |
+| | `↑` `↓` or `Tab` `⇧Tab` | Move between the typed time, the times, Pick a date and (Snooze) Keep in inbox and Only if nobody replies |
 | | `↵` | Pick the time lit, open Pick a date, or flip the switch (nothing while what is typed isn't a time) |
 | | `Space` | While nothing is typed: the same as `↵`. Once something is, a space |
 | | `→` | Open Pick a date, while it is lit and nothing is typed |

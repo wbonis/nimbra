@@ -79,8 +79,9 @@ impl Purpose {
         }
     }
 
-    /// Only a snooze can wait for a reply (a reminder always does).
-    fn has_switch(self) -> bool {
+    /// Only a snooze can wait for a reply (a reminder always does) or keep its threads in the
+    /// inbox: the menu's two switches.
+    fn has_switches(self) -> bool {
         self == Purpose::Snooze
     }
 
@@ -96,10 +97,21 @@ impl Purpose {
                     hint,
                     until_ms: at,
                     no_reply: false,
+                    keep: false,
                 })
                 .collect(),
         }
     }
+}
+
+/// What the Snooze menu opens as: a snooze unless asked otherwise.
+#[derive(Clone, Copy, Default)]
+pub(super) struct Start {
+    /// Remind me if no reply: a reminder, with no switches.
+    remind: bool,
+    /// The two switches, "Only if nobody replies" and "Keep in inbox".
+    alert: bool,
+    keep: bool,
 }
 
 #[derive(Clone, Copy, PartialEq)]
@@ -110,10 +122,10 @@ pub(super) enum Mode {
 }
 
 impl Mode {
-    /// How tall the menu is with `rows` times, and the reply switch under them or not. The
+    /// How tall the menu is with `rows` times, and the two switches under them or not. The
     /// list's height holds the field and the row under it whatever is typed: a pop-up is
     /// never resized once open (`popup::open`).
-    fn height(self, rows: usize, switch: bool) -> f32 {
+    fn height(self, rows: usize, switches: bool) -> f32 {
         match self {
             Mode::List => {
                 CHROME
@@ -126,7 +138,7 @@ impl Mode {
                     + rows as f32 * ROW
                     + DIVIDER
                     + ROW
-                    + if switch { DIVIDER + ROW } else { 0. }
+                    + if switches { DIVIDER + 2. * ROW } else { 0. }
             }
             Mode::Calendar(_, hours) => {
                 CHROME
@@ -170,6 +182,7 @@ fn choice(icon: &'static str, label: SharedString, when: chrono::DateTime<Local>
         hint: when_text(when),
         until_ms: when.timestamp_millis(),
         no_reply: false,
+        keep: false,
     }
 }
 
@@ -325,6 +338,7 @@ impl Guess {
                 hint: parse::guess_hint(parsed.when, now),
                 until_ms: parsed.when.timestamp_millis(),
                 no_reply: false,
+                keep: false,
             },
             subtitle: parse::guess_subtitle(parsed.when, now),
         })
@@ -345,6 +359,8 @@ pub(super) struct SnoozeMenu {
     _query_typing: gpui::Subscription,
     /// Come back only if nobody replied (a reminder).
     alert: bool,
+    /// Leave the threads in the inbox until then.
+    keep: bool,
     /// The time a day picked in the calendar comes back at (hour, minute).
     time: (u32, u32),
     /// The day picked in the calendar; the Snooze button under it confirms.
@@ -355,7 +371,7 @@ pub(super) struct SnoozeMenu {
     typed_bad: bool,
     _typing: gpui::Subscription,
     /// The row lit for the keyboard: the guessed time (if any), the quick times, Pick a date,
-    /// then the switch (Snooze). `None` when something unrecognized is typed and the user has
+    /// then the two switches (Snooze). `None` when something unrecognized is typed and the user has
     /// not moved into the list.
     pub(in crate::app) sel: Option<usize>,
     /// Where the keyboard is in the calendar, and whether it shows (once a key moved it:
@@ -382,7 +398,7 @@ impl SnoozeMenu {
     }
 
     fn rows(&self) -> usize {
-        self.guess_offset() + self.choices.len() + 1 + usize::from(self.purpose.has_switch())
+        self.guess_offset() + self.choices.len() + 1 + 2 * usize::from(self.purpose.has_switches())
     }
 
     fn query_changed(&mut self, cx: &mut Context<Self>) {
@@ -453,12 +469,12 @@ impl SnoozeMenu {
     }
 
     fn pick(&mut self, choice: SnoozeChoice, window: &mut Window, cx: &mut Context<Self>) {
-        let (alert, purpose) = (self.alert, self.purpose);
+        let (alert, keep, purpose) = (self.alert, self.keep, self.purpose);
         window.remove_window();
         self.owner
             .update(cx, |owner, cx| match purpose {
-                Purpose::Snooze => owner.snooze_picked(choice, alert, cx),
-                Purpose::Remind => owner.snooze_picked(choice, true, cx),
+                Purpose::Snooze => owner.snooze_picked(choice, alert, keep, cx),
+                Purpose::Remind => owner.snooze_picked(choice, true, false, cx),
                 Purpose::SendLater => owner.send_later_picked(choice.until_ms, cx),
                 Purpose::Reschedule => owner.reschedule_picked(choice.until_ms, cx),
             })
@@ -513,6 +529,7 @@ impl SnoozeMenu {
             hint: when_text(when),
             until_ms: when.timestamp_millis(),
             no_reply: false,
+            keep: false,
         };
         self.pick(picked, window, cx);
     }
@@ -594,6 +611,15 @@ impl SnoozeMenu {
         cx.notify();
     }
 
+    fn toggle_keep(&mut self, cx: &mut Context<Self>) {
+        self.keep = !self.keep;
+        let keep = self.keep;
+        self.owner
+            .update(cx, |owner, _| owner.snooze_keep = keep)
+            .ok();
+        cx.notify();
+    }
+
     fn activate(&mut self, index: usize, window: &mut Window, cx: &mut Context<Self>) {
         let offset = self.guess_offset();
         if offset == 1 && index == 0 {
@@ -607,7 +633,9 @@ impl SnoozeMenu {
         } else if index == self.pick_date_index() {
             let today = super::composer::now_local().date_naive();
             self.calendar(today.with_day(1).unwrap_or(today), false, window, cx);
-        } else if self.purpose.has_switch() {
+        } else if index == self.pick_date_index() + 1 {
+            self.toggle_keep(cx);
+        } else if self.purpose.has_switches() {
             self.toggle_alert(cx);
         }
     }
@@ -980,23 +1008,36 @@ impl SnoozeMenu {
                 )
         });
         let pick_date = self.pick_date_index();
-        let alert_row = pick_date + 1;
-        let on = self.alert;
-        // The switch: a pill with a knob, lit when on.
-        let switch = div()
-            .flex_none()
-            .w(dp(30.))
-            .h(dp(18.))
-            .p(dp(2.))
-            .rounded(dp(9.))
-            .bg(if on { t.violet } else { t.border_strong })
-            .child(
-                div()
-                    .size(dp(14.))
-                    .rounded(dp(7.))
-                    .bg(gpui::white())
-                    .ml(dp(if on { 12. } else { 0. })),
-            );
+        // A switch: a pill with a knob, lit when on.
+        let switch = |on: bool| {
+            div()
+                .flex_none()
+                .w(dp(30.))
+                .h(dp(18.))
+                .p(dp(2.))
+                .rounded(dp(9.))
+                .bg(if on { t.violet } else { t.border_strong })
+                .child(
+                    div()
+                        .size(dp(14.))
+                        .rounded(dp(7.))
+                        .bg(gpui::white())
+                        .ml(dp(if on { 12. } else { 0. })),
+                )
+        };
+        let switch_row = |index: usize, name: &'static str, label: SharedString, on: bool| {
+            row(index)
+                .role(gpui::Role::MenuItemCheckBox)
+                .aria_label(label.clone())
+                .aria_toggled(if on {
+                    gpui::Toggled::True
+                } else {
+                    gpui::Toggled::False
+                })
+                .child(icon(name, 16., t.amber))
+                .child(div().flex_1().min_w(dp(0.)).truncate().child(label))
+                .child(switch(on))
+        };
         // Inset as one, so the field, the rows and the dividers share a width.
         div()
             .flex()
@@ -1035,27 +1076,26 @@ impl SnoozeMenu {
                         }),
                     ),
             )
-            .when(self.purpose.has_switch(), |d| {
-                d.child(divider()).child(
-                    row(alert_row)
-                        .role(gpui::Role::MenuItemCheckBox)
-                        .aria_label(t!("snooze-menu-no-reply"))
-                        .aria_toggled(if on {
-                            gpui::Toggled::True
-                        } else {
-                            gpui::Toggled::False
-                        })
-                        .child(icon("bell", 16., t.amber))
-                        .child(
-                            div()
-                                .flex_1()
-                                .min_w(dp(0.))
-                                .truncate()
-                                .child(t!("snooze-menu-no-reply")),
+            .when(self.purpose.has_switches(), |d| {
+                d.child(divider())
+                    .child(
+                        switch_row(
+                            pick_date + 1,
+                            "inbox",
+                            t!("snooze-menu-keep-in-inbox"),
+                            self.keep,
                         )
-                        .child(switch)
+                        .on_click(cx.listener(|this, _, _, cx| this.toggle_keep(cx))),
+                    )
+                    .child(
+                        switch_row(
+                            pick_date + 2,
+                            "bell",
+                            t!("snooze-menu-no-reply"),
+                            self.alert,
+                        )
                         .on_click(cx.listener(|this, _, _, cx| this.toggle_alert(cx))),
-                )
+                    )
             })
     }
 
@@ -1551,7 +1591,7 @@ impl Nimbra {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
-        self.open_snooze_in(at, Mode::List, fresh_menu_alert(), window, cx);
+        self.open_snooze_in(at, Mode::List, Start::default(), window, cx);
         if self.snooze_window.is_some() {
             self.move_icons(Act::Snooze, &self.targets(), cx);
         }
@@ -1560,6 +1600,28 @@ impl Nimbra {
     /// Remind me if no reply in the ⋯ menu: the Snooze menu where the ⋯ menu was, in the
     /// window it was opened in, as a reminder (no switch to make it a snooze).
     pub(super) fn open_remind_menu(&mut self, cx: &mut Context<Self>) {
+        let start = Start {
+            remind: true,
+            alert: true,
+            keep: false,
+        };
+        self.open_from_more(start, cx)
+    }
+
+    /// Remind me and Change reminder in the ⋯ menu: the same, with "Keep in inbox" on, and
+    /// "Only if nobody replies" as the reminder there is has it.
+    pub(super) fn open_keep_menu(&mut self, cx: &mut Context<Self>) {
+        let set = self.reminders_set().unwrap_or_default();
+        let start = Start {
+            remind: false,
+            alert: !set.is_empty() && set.iter().all(|s| s.no_reply),
+            keep: true,
+        };
+        self.open_from_more(start, cx)
+    }
+
+    /// The Snooze menu where the ⋯ menu was.
+    fn open_from_more(&mut self, start: Start, cx: &mut Context<Self>) {
         let Some(host) = self.more_from else {
             return;
         };
@@ -1575,19 +1637,19 @@ impl Nimbra {
         cx.defer(move |cx| {
             host.update(cx, |_, window, cx| {
                 this.update(cx, |n, cx| {
-                    n.open_snooze_in(at, Mode::List, true, window, cx)
+                    n.open_snooze_in(at, Mode::List, start, window, cx)
                 })
             })
             .ok();
         });
     }
 
-    /// The same, showing `mode` first, as a reminder (`alert`) or a snooze.
+    /// The same, showing `mode` first, as `start` says.
     pub(super) fn open_snooze_in(
         &mut self,
         at: Option<gpui::Point<gpui::Pixels>>,
         mode: Mode,
-        alert: bool,
+        start: Start,
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
@@ -1609,11 +1671,12 @@ impl Nimbra {
         // every one after it.
         self.snooze_day = None;
         self.snooze_keys = None;
-        self.snooze_alert = alert;
-        let height = Mode::List.height(quick_times().len(), !alert);
+        self.snooze_alert = start.alert;
+        self.snooze_keep = start.keep;
+        let height = Mode::List.height(quick_times().len(), !start.remind);
         let origin = self.menu_origin(at, height, window);
         let display = crate::popup::display_of(window, cx);
-        let purpose = if alert {
+        let purpose = if start.remind {
             Purpose::Remind
         } else {
             Purpose::Snooze
@@ -1772,7 +1835,7 @@ impl Nimbra {
     ) {
         self.close_snooze_window(cx);
         let choices = purpose.times();
-        let mut height = mode.height(choices.len(), purpose.has_switch());
+        let mut height = mode.height(choices.len(), purpose.has_switches());
         // Never taller than its screen (less a little room): what doesn't fit scrolls.
         if let Some(screen) = display.and_then(|id| cx.find_display(id)) {
             let room = crate::ui::from_screen(screen.bounds().size.height) - 16.;
@@ -1786,6 +1849,7 @@ impl Nimbra {
             ),
         );
         let (owner, alert, time) = (cx.weak_entity(), self.snooze_alert, self.snooze_time);
+        let keep = self.snooze_keep;
         // Where the keyboard was before the menu changed (its month, its hours, back to the
         // list), if a key had moved it.
         let keys = self.snooze_keys.take();
@@ -1899,6 +1963,7 @@ impl Nimbra {
                     guess: None,
                     _query_typing,
                     alert,
+                    keep,
                     time,
                     day,
                     typed,
@@ -1938,7 +2003,13 @@ impl Nimbra {
     }
 
     /// A time was picked: snooze what the menu was opened for, if it is still there.
-    fn snooze_picked(&mut self, choice: SnoozeChoice, alert: bool, cx: &mut Context<Self>) {
+    fn snooze_picked(
+        &mut self,
+        choice: SnoozeChoice,
+        alert: bool,
+        keep: bool,
+        cx: &mut Context<Self>,
+    ) {
         self.snooze_window = None;
         let meant = self.palette_for.clone();
         if meant.is_some() && !self.still_meant(&meant, cx) {
@@ -1947,16 +2018,12 @@ impl Nimbra {
         self.snooze(
             SnoozeChoice {
                 no_reply: picked_no_reply(&choice, alert),
+                keep,
                 ..choice
             },
             cx,
         );
     }
-}
-
-/// The "only if nobody replies" switch as a newly opened menu shows it: off.
-fn fresh_menu_alert() -> bool {
-    false
 }
 
 /// Whether a time picked in the menu is a reminder: the switch is on, or the time is one
@@ -1971,7 +2038,8 @@ mod tests {
 
     #[test]
     fn the_reply_switch_is_off_in_each_new_menu_and_kept_within_one() {
-        assert!(!fresh_menu_alert());
+        let fresh = Start::default();
+        assert!(!fresh.alert && !fresh.keep && !fresh.remind);
         let time = quick_times().remove(0);
         assert!(!picked_no_reply(&time, false));
         assert!(picked_no_reply(&time, true));
@@ -2205,7 +2273,7 @@ mod tests {
             };
             let opened = size(cx);
             let (rows, switch) = menu
-                .read_with(cx, |m, _| (m.choices.len(), m.purpose.has_switch()))
+                .read_with(cx, |m, _| (m.choices.len(), m.purpose.has_switches()))
                 .unwrap();
             let height = Mode::List.height(rows, switch) + 2. * MENU_MARGIN;
             assert!(

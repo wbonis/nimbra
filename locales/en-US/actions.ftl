@@ -142,6 +142,10 @@ actions-menu-restore-message = Restore this message
 actions-menu-mark-unread-from-here = Mark unread from here
 actions-menu-translate = Translate
 actions-menu-remind-if-no-reply = Remind me if no reply
+# A reminder about a conversation that stays in the inbox: a new one, or the one it has.
+actions-menu-remind-me = Remind me…
+actions-menu-change-reminder = Change reminder…
+actions-menu-clear-reminder = Clear reminder
 
 # Emptying Spam or Trash. { $name } is the bin's name (actions-bin-spam or actions-bin-trash).
 
@@ -199,6 +203,10 @@ actions-snooze-no-reply-week = Remind me if no reply in a week
 # "tomorrow at 9:00 AM", "Mon 9:00 AM" or "Fri, Nov 21, 9:41 PM".
 actions-snoozed-reminder = I’ll bring it back { $when } if nobody replies
 actions-snoozed-until = Snoozed until { $when }
+# It stays in the inbox until then.
+actions-snoozed-kept = I’ll remind you { $when }
+# The reminder was taken off. Undo sets it again.
+actions-reminder-cleared = Reminder cleared
 # The same, as a notice: { $said } is one of the two above.
 actions-snoozed-notice = { $said }.
 # The server refused a change (Archive, Star, a move). { $error } is its own explanation, often in
@@ -212,6 +220,8 @@ actions-change-refused =
 # A snoozed conversation coming back: the notification's title.
 actions-woke-no-reply = No reply yet
 actions-woke-back = Back from snooze
+# One that had stayed in the inbox.
+actions-woke-kept = Reminder
 # The notice: { $title } is one of the two above, { $subject } the conversation's subject.
 actions-woke-notice = { $title }: { $subject }
 

@@ -152,6 +152,8 @@ list-row-more-people-a11y =
     }
 list-row-snoozed-a11y = Zurückgestellt bis { $when }
 list-row-reminder-a11y = Kommt { $when } zurück, wenn niemand antwortet
+# A conversation that stays in the inbox, with a reminder at { $when }.
+list-row-kept-a11y = Erinnerung { $when }
 list-row-messages-a11y =
     { $n ->
         [one] { $n } Nachricht

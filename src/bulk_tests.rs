@@ -131,6 +131,7 @@ fn at_once(nimbra: &mut Nimbra, action: Action, cx: &mut Context<Nimbra>) {
                 hint: String::new(),
                 until_ms: 4_102_444_800_000,
                 no_reply: false,
+                keep: false,
             };
             nimbra.snooze(choice, cx)
         }

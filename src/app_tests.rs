@@ -1450,6 +1450,115 @@ fn a_reply_ends_a_snooze_while_another_mailbox_is_open() {
     assert_eq!(snoozed, 0);
 }
 
+/// The top thread of the inbox reminded of with H, its "Keep in inbox" switch on.
+fn keep_the_top(nimbra: &Entity<Nimbra>, cx: &mut gpui::VisualTestContext) {
+    open_the_top(cx);
+    cx.simulate_keystrokes("h");
+    let menu = nimbra
+        .read_with(cx, |nimbra, _| nimbra.snooze_window)
+        .expect("the snooze menu opens");
+    // Up from the first time: past "Only if nobody replies", the last row.
+    cx.cx.simulate_keystrokes(menu.into(), "up up space");
+    cx.run_until_parked();
+    // Back down, round to the first time.
+    cx.cx.simulate_keystrokes(menu.into(), "down down enter");
+    cx.run_until_parked();
+}
+
+#[test]
+fn a_thread_kept_in_the_inbox_stays_there_and_is_reminded_of() {
+    let fake = inbox();
+    let mut app = gpui::TestAppContext::single();
+    let (_one, nimbra, cx) = signed_in(&mut app, fake.clone());
+    let before = rows(&nimbra, cx);
+    keep_the_top(&nimbra, cx);
+    let set = |cx: &mut gpui::VisualTestContext| {
+        nimbra.read_with(cx, |n, _| {
+            let of = |s: &Snooze| (s.thread_id.clone(), s.keep, s.no_reply);
+            n.snoozed.iter().map(of).collect::<Vec<_>>()
+        })
+    };
+    assert_eq!(set(cx), [("t1".to_string(), true, false)]);
+    assert_eq!(rows(&nimbra, cx).len(), before.len());
+    assert!(fake.labels_of("t1").contains(&"INBOX".to_string()));
+
+    // Listed in Reminders, not in Snoozed.
+    for (view, listed) in [(View::Reminders, true), (View::Snoozed, false)] {
+        nimbra.update(cx, |n, cx| n.select_mailbox(view, cx));
+        cx.run_until_parked();
+        let there = rows(&nimbra, cx).iter().any(|row| row.starts_with("t1"));
+        assert_eq!(there, listed, "{view:?}");
+    }
+    nimbra.update(cx, |n, cx| n.select_mailbox(View::Inbox, cx));
+    cx.run_until_parked();
+
+    // Done and its Undo leave the reminder.
+    open_the_top(cx);
+    nimbra.update(cx, |n, cx| n.mark_done(cx));
+    cx.run_until_parked();
+    assert_eq!(set(cx).len(), 1);
+    nimbra.update(cx, |n, cx| n.undo(cx));
+    cx.run_until_parked();
+    assert_eq!(set(cx).len(), 1);
+
+    // Its time comes while it is listed, read: unread in its place, once, and counted once.
+    let unread = |cx: &mut gpui::VisualTestContext| {
+        nimbra.read_with(cx, |n, _| {
+            let its = |m: &&Mail| m.id.as_deref() == Some("t1");
+            n.mails
+                .iter()
+                .filter(its)
+                .map(|m| m.unread)
+                .collect::<Vec<_>>()
+        })
+    };
+    assert_eq!(unread(cx), [false]);
+    nimbra.update(cx, |n, cx| {
+        n.snoozed[0].until_ms = 0;
+        n.wake_due(cx);
+    });
+    cx.run_until_parked();
+    assert_eq!(unread(cx), [true]);
+    assert!(set(cx).is_empty());
+    assert!(fake.labels_of("t1").contains(&"UNREAD".to_string()));
+}
+
+#[test]
+fn undo_cancels_a_reminder_on_a_thread_kept_in_the_inbox() {
+    let fake = inbox();
+    let mut app = gpui::TestAppContext::single();
+    let (_one, nimbra, cx) = signed_in(&mut app, fake.clone());
+    keep_the_top(&nimbra, cx);
+    nimbra.update(cx, |n, cx| n.undo(cx));
+    cx.run_until_parked();
+    assert!(nimbra.read_with(cx, |n, _| n.snoozed.is_empty()));
+    assert!(fake.labels_of("t1").contains(&"INBOX".to_string()));
+    assert!(rows(&nimbra, cx).iter().any(|row| row.starts_with("t1")));
+}
+
+/// The unread number goes up only for a thread that was not in it already.
+#[test]
+fn a_reminder_on_an_unread_thread_does_not_count_it_twice() {
+    for was_unread in [false, true] {
+        let mut app = gpui::TestAppContext::single();
+        let (_one, nimbra, cx) = signed_in(&mut app, inbox());
+        nimbra.update(cx, |n, cx| {
+            // Another account's, whose number is not counted again from the list shown.
+            let other = "other".to_string();
+            n.mails[0].account = Some(other.clone());
+            n.mails[0].unread = was_unread;
+            n.account_unread.insert(other.clone(), 5);
+            let item = Snooze::new(&n.mails[0].row, 1, false).kept_in_place(true);
+            n.woke(&other, &item, cx);
+            let expected = if was_unread { 5 } else { 6 };
+            assert_eq!(
+                n.account_unread[&other], expected,
+                "unread before: {was_unread}"
+            );
+        });
+    }
+}
+
 /// An account's server with one thread in its inbox, `id`.
 pub(super) fn server_with(email: &str, id: &str) -> Arc<Fake> {
     let fake = Fake::new(email);
@@ -2307,6 +2416,7 @@ fn a_snooze_says_when_as_a_sentence_does() {
             hint: "Tomorrow, as the menu says it".into(),
             until_ms: until.timestamp_millis(),
             no_reply: false,
+            keep: false,
         };
         n.snooze(choice, cx);
         let when = crate::when::soon(until, super::composer::now_local());
@@ -7566,6 +7676,7 @@ fn non_destructive_snooze_leaves_secondary_inbox_untouched_and_hides_copy(
         hint: "tomorrow".into(),
         until_ms: now + 3_600_000,
         no_reply: false,
+        keep: false,
     };
     nimbra.update(cx, |n, cx| n.snooze(choice, cx));
     cx.run_until_parked();
@@ -7898,6 +8009,7 @@ fn a_new_reply_shows_though_an_older_copy_is_snoozed(app: &mut gpui::TestAppCont
         hint: "tomorrow".into(),
         until_ms: now + 3_600_000,
         no_reply: false,
+        keep: false,
     };
     nimbra.update(cx, |n, cx| n.snooze(choice, cx));
     cx.run_until_parked();
