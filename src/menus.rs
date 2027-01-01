@@ -18,6 +18,11 @@ pub(super) enum MoreAction {
     ToggleImages,
     /// The Snooze menu with "Only if nobody replies" on (`open_remind_menu`).
     Remind,
+    /// The Snooze menu with "Keep in inbox" on: for a new reminder, or the one the
+    /// conversation has (`open_keep_menu`).
+    RemindKept,
+    /// The reminder it has goes (`clear_reminders`).
+    ClearReminder,
     /// The whole conversation (a single message with its full headers).
     Print,
     OpenInGmail,
@@ -4638,6 +4643,7 @@ impl Nimbra {
         // Several picked: what is done to all of them at once (`toggle_unread`'s way).
         if self.picked.len() >= 2 {
             let mut items = Vec::new();
+            items.extend(self.reminder_items());
             if !self.in_drafts() && self.targets().iter().all(|i| self.sent_last(*i)) {
                 items.push(remind_item());
             }
@@ -4689,6 +4695,7 @@ impl Nimbra {
                 t!("actions-menu-translate"),
             ));
         }
+        items.extend(self.reminder_items());
         // Snooze is on the toolbar; the reminder is here, for a conversation waiting on an
         // answer to your own message (not a draft's).
         if !draft && self.sent_last(self.selected) {
@@ -4734,6 +4741,34 @@ impl Nimbra {
             items.push((MoreAction::Spam, "ban", t!("actions-menu-report-spam")));
         }
         items
+    }
+
+    /// Reminders that leave the conversations in the inbox: a new one, or the one they have,
+    /// to change or clear. Not for a draft, nor in Trash and Spam, where none comes.
+    fn reminder_items(&self) -> Vec<(MoreAction, &'static str, SharedString)> {
+        let none_comes = matches!(
+            self.mailbox.base(),
+            View::Drafts | View::Trash | View::Spam | View::Scheduled
+        );
+        if none_comes || self.targets().is_empty() {
+            return Vec::new();
+        }
+        if self.reminders_set().is_none() {
+            let remind = t!("actions-menu-remind-me");
+            return vec![(MoreAction::RemindKept, "bell", remind)];
+        }
+        vec![
+            (
+                MoreAction::RemindKept,
+                "bell",
+                t!("actions-menu-change-reminder"),
+            ),
+            (
+                MoreAction::ClearReminder,
+                "x",
+                t!("actions-menu-clear-reminder"),
+            ),
+        ]
     }
 
     /// A message's own ⋯ menu's items, in order (`at` its place in the reader).
@@ -5378,6 +5413,8 @@ impl Nimbra {
                     }
                 }
                 Some(MoreAction::Remind) => self.open_remind_menu(cx),
+                Some(MoreAction::RemindKept) => self.open_keep_menu(cx),
+                Some(MoreAction::ClearReminder) => self.clear_reminders(cx),
                 Some(MoreAction::Category) => {
                     self.row_category = self.row_category_of(self.selected);
                     if self.row_category.is_some() {

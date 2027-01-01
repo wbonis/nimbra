@@ -16,6 +16,8 @@ pub(super) struct SnoozeChoice {
     pub(super) hint: String,
     pub(super) until_ms: i64,
     pub(super) no_reply: bool,
+    /// It stays where it is until then, instead of leaving the inbox (`Snooze::keep`).
+    pub(super) keep: bool,
 }
 
 /// A draft discarded from its conversation (`Nimbra::discard_message`).
@@ -600,13 +602,15 @@ impl Nimbra {
                     hint: label(when),
                     until_ms: when.timestamp_millis(),
                     no_reply: kind.no_reply(),
+                    keep: false,
                 }
             })
             .collect()
     }
 
     /// Snoozes the open (or picked) threads: out of the inbox now, back at the chosen time,
-    /// unread and with a notification. A reminder only comes back if nobody has replied.
+    /// unread and with a notification. A reminder only comes back if nobody has replied. With
+    /// `keep` they stay where they are until then.
     /// Each is kept with its own account (a thread snoozed from All inboxes may be another's).
     pub(super) fn snooze(&mut self, choice: SnoozeChoice, cx: &mut Context<Self>) {
         if self.connection.is_some() && self.store.is_none() {
@@ -622,7 +626,11 @@ impl Nimbra {
         if targets.len() >= 2 {
             self.picked = targets.iter().copied().collect();
         }
-        self.put_snoozes(&targets, choice.until_ms, choice.no_reply);
+        let mut before: HashMap<usize, Snooze> = targets
+            .iter()
+            .filter_map(|&row| Some((row, self.snooze_of(&self.mails[row])?)))
+            .collect();
+        self.put_snoozes(&targets, choice.until_ms, choice.no_reply, choice.keep);
         self.watch_schedule(cx);
         // As a sentence says it ("today at 7:29 PM"), not as the menu does.
         let when = chrono::TimeZone::timestamp_millis_opt(&chrono::Local, choice.until_ms)
@@ -633,10 +641,12 @@ impl Nimbra {
             );
         let said = if choice.no_reply {
             t!("actions-snoozed-reminder", when = when).to_string()
+        } else if choice.keep {
+            t!("actions-snoozed-kept", when = when).to_string()
         } else {
             t!("actions-snoozed-until", when = when).to_string()
         };
-        if inbox_like(self.mailbox) || self.in_screener() {
+        if !choice.keep && (inbox_like(self.mailbox) || self.in_screener()) {
             // Non-destructive snooze: only archive the primary copy so secondary accounts
             // (for example, a forwarded copy in Gmail web) remain untouched in their inboxes.
             self.remove_selected_with(mail::Change::Archive, false, cx);
@@ -651,7 +661,8 @@ impl Nimbra {
             for &index in &targets {
                 // Snoozed from another mailbox: it still leaves the inbox, and stays listed
                 // here, its inbox's unread count going down at once as Done's does.
-                let inbox = self.mails[index].labels.iter().any(|l| l == "INBOX");
+                // One kept in place does not.
+                let inbox = !choice.keep && self.mails[index].labels.iter().any(|l| l == "INBOX");
                 if inbox {
                     self.recount(index, mail::Change::Archive);
                     self.mails[index].labels.retain(|l| l != "INBOX");
@@ -663,11 +674,13 @@ impl Nimbra {
                         id,
                         inbox,
                         mail: self.mails[index].clone(),
+                        before: before.remove(&index),
                     });
                 }
                 // Snoozed again from Snoozed or Reminders: the new time, or off to the other.
                 if matches!(self.mailbox.base(), View::Snoozed | View::Reminders) {
-                    if (self.mailbox.base() == View::Reminders) == choice.no_reply {
+                    if (self.mailbox.base() == View::Reminders) == (choice.no_reply || choice.keep)
+                    {
                         self.mails[index].time = snooze_time(choice.until_ms);
                     } else {
                         self.done[index] = true;
@@ -698,7 +711,13 @@ impl Nimbra {
 
     /// Writes down that the conversations in these rows come back at `until_ms`, each in its
     /// own account's list, in place of an earlier snooze.
-    pub(super) fn put_snoozes(&mut self, targets: &[usize], until_ms: i64, no_reply: bool) {
+    pub(super) fn put_snoozes(
+        &mut self,
+        targets: &[usize],
+        until_ms: i64,
+        no_reply: bool,
+        keep: bool,
+    ) {
         let mut new: Vec<(String, Snooze)> = Vec::new();
         for &index in targets {
             let mail = &self.mails[index];
@@ -716,7 +735,8 @@ impl Nimbra {
             let mut row = mail.row.clone();
             row.id = Some(thread.to_string());
             row.message = None;
-            new.push((account, Snooze::new(&row, until_ms, no_reply)));
+            let snooze = Snooze::new(&row, until_ms, no_reply).kept_in_place(keep);
+            new.push((account, snooze));
         }
         let owners: std::collections::BTreeSet<String> =
             new.iter().map(|(owner, _)| owner.clone()).collect();
@@ -800,6 +820,21 @@ impl Nimbra {
             .map(|t| (t.account.clone(), mail::thread_of_row(&t.id).to_string()))
             .collect();
         self.forget_snoozes_of(&threads);
+        for thread in &list {
+            let Some(before) = thread.before.clone() else {
+                continue;
+            };
+            self.put_back_snooze(&thread.account, before);
+            // Listed in Reminders again, where clearing it took it off.
+            if self.mailbox.base() == View::Reminders
+                && let Some(row) = self.mails.iter().position(|m| {
+                    m.id.as_deref() == Some(thread.id.as_str())
+                        && self.account_of(m) == thread.account
+                })
+            {
+                self.done[row] = false;
+            }
+        }
         self.watch_schedule(cx);
         for thread in list.into_iter().filter(|t| t.inbox) {
             let row = self.mails.iter().position(|m| {
@@ -823,6 +858,100 @@ impl Nimbra {
                 }
             }
         }
+        cx.notify();
+    }
+
+    /// Writes a snooze of `account` down again, as it was.
+    fn put_back_snooze(&mut self, account: &str, mut snooze: Snooze) {
+        let keeper = self.keeper_of(account);
+        let kept_by = keeper.clone();
+        // Named, as its list may not be its own account's.
+        snooze.mail.account.get_or_insert_with(|| account.into());
+        self.change_snoozed_in(&keeper, move |list| {
+            put_owned(list, &kept_by, std::slice::from_ref(&snooze))
+        });
+    }
+
+    /// A thread deleted or reported as spam takes the reminder that left it in place with
+    /// it, out of Reminders too; brought back (Undo, a change refused, moved out of Trash),
+    /// it has it again, unless another was set meanwhile. A message listed on its own is
+    /// not its conversation, which keeps its reminder.
+    pub(super) fn reminder_follows(&mut self, account: &str, id: &str, change: mail::Change) {
+        use mail::Change::*;
+        if mail::is_message_row(id) {
+            return;
+        }
+        match change {
+            Trash | Spam => {
+                let Some(kept) = self.kept_snooze(account, id).filter(|s| s.keep) else {
+                    return;
+                };
+                self.forget_snoozes_of(&[(account.to_string(), id.to_string())]);
+                self.reminders_off
+                    .retain(|(a, s)| a != account || s.thread_id != id);
+                self.reminders_off.push((account.to_string(), kept));
+            }
+            Untrash | NotSpam | Unarchive => {
+                let off = |(a, s): &(String, Snooze)| a == account && s.thread_id == id;
+                let Some(at) = self.reminders_off.iter().position(off) else {
+                    return;
+                };
+                let (_, snooze) = self.reminders_off.remove(at);
+                if self.kept_snooze(account, id).is_none() {
+                    self.put_back_snooze(account, snooze);
+                }
+            }
+            _ => {}
+        }
+    }
+
+    /// The reminder each of the open (or picked) threads has while it stays in place, if
+    /// all of them have one: what Change reminder and Clear reminder act on.
+    pub(super) fn reminders_set(&self) -> Option<Vec<Snooze>> {
+        let of = |row: usize| self.snooze_of(self.mails.get(row)?).filter(|s| s.keep);
+        let set: Option<Vec<Snooze>> = self.targets().into_iter().map(of).collect();
+        set.filter(|set| !set.is_empty())
+    }
+
+    /// Clear reminder in the ⋯ menu: the threads stay where they are, with nothing to come.
+    /// Undo sets the reminders again.
+    pub(super) fn clear_reminders(&mut self, cx: &mut Context<Self>) {
+        let mut cleared = Vec::new();
+        for row in self.targets() {
+            let mail = self.mails[row].clone();
+            let before = self.snooze_of(&mail).filter(|s| s.keep);
+            let (Some(id), Some(before)) = (mail.id.clone(), before) else {
+                continue;
+            };
+            let account = self.account_of(&mail).to_string();
+            if self.mailbox.base() == View::Reminders {
+                self.done[row] = true;
+            }
+            cleared.push(InPlace {
+                account,
+                id,
+                inbox: false,
+                mail,
+                before: Some(before),
+            });
+        }
+        if cleared.is_empty() {
+            return;
+        }
+        let threads: Vec<(String, String)> = cleared
+            .iter()
+            .map(|t| (t.account.clone(), mail::thread_of_row(&t.id).to_string()))
+            .collect();
+        self.forget_snoozes_of(&threads);
+        self.watch_schedule(cx);
+        self.picked.clear();
+        if self.done.get(self.selected) == Some(&true) {
+            self.after_removed(cx);
+        }
+        self.undo_in_place = Some(cleared);
+        self.put_quick_behind();
+        self.undo_nested = None;
+        self.offer_undo(t!("actions-reminder-cleared").to_string(), cx);
         cx.notify();
     }
 
@@ -982,23 +1111,33 @@ impl Nimbra {
         }
     }
 
-    /// The shown account's snoozes (or reminders) as rows of Snoozed (or Reminders), with
-    /// the time they come back where the time they arrived would be.
-    pub(super) fn snoozed_rows(&mut self, reminders: bool) -> Vec<Mail> {
+    /// The snoozes Snoozed (or, with `reminders`, Reminders) lists: every account's, each
+    /// once, from the shown account's list (with any other account's kept there until its
+    /// own store opens) and the other accounts' lists.
+    fn listed_snoozes(&self, reminders: bool) -> impl Iterator<Item = &Snooze> {
         let shown = self.account_id.as_str();
         let mut seen = std::collections::HashSet::new();
-        // Every account's, each once: the shown account's list (with any other account's
-        // kept there until its own store opens) and the other accounts' lists.
         self.snoozed
             .iter()
             .chain(&self.snoozed_elsewhere)
-            .filter(|s| s.no_reply == reminders)
+            .filter(move |s| s.is_reminder() == reminders)
             // With Spaces, the Space shown's accounts' only.
-            .filter(|s| {
+            .filter(move |s| {
                 !self.settings.spaces_on()
                     || self.settings.space_of(owner_of(s, shown)) == self.settings.active_space_id()
             })
-            .filter(|s| seen.insert((owner_of(s, shown).to_string(), s.thread_id.clone())))
+            .filter(move |s| seen.insert((owner_of(s, shown).to_string(), s.thread_id.clone())))
+    }
+
+    /// How many conversations Reminders lists, for its count in the sidebar.
+    pub(super) fn reminder_count(&self) -> usize {
+        self.listed_snoozes(true).count()
+    }
+
+    /// The shown account's snoozes (or reminders) as rows of Snoozed (or Reminders), with
+    /// the time they come back where the time they arrived would be.
+    pub(super) fn snoozed_rows(&mut self, reminders: bool) -> Vec<Mail> {
+        self.listed_snoozes(reminders)
             .map(|s| {
                 let mut mail = Mail::from(s.mail.clone());
                 mail.time = snooze_time(s.until_ms);
@@ -1108,7 +1247,7 @@ impl Nimbra {
                         let woken = if waits {
                             Err(mail::Offline.into())
                         } else {
-                            wake(&*client, &kept.thread_id, kept.since_ms, kept.no_reply)
+                            wake_item(&*client, &kept)
                         };
                         // Out of its list here, whichever account is shown by now, once it
                         // is done with: only that snooze, of that account, at that time.
@@ -1132,6 +1271,8 @@ impl Nimbra {
                             if *back {
                                 let title = if item.no_reply {
                                     t!("actions-woke-no-reply")
+                                } else if item.keep {
+                                    t!("actions-woke-kept")
                                 } else {
                                     t!("actions-woke-back")
                                 };
@@ -2233,6 +2374,20 @@ impl Nimbra {
         })
     }
 
+    /// `forget_snoozes` for Undo, which brings threads back: a reminder that left its thread in
+    /// place took nothing away, so Undo of Done, say, leaves it.
+    fn forget_put_away(&mut self, rows: &[usize]) {
+        let away: Vec<usize> = rows
+            .iter()
+            .copied()
+            .filter(|&row| {
+                let mail = self.mails.get(row);
+                !mail.and_then(|m| self.snooze_of(m)).is_some_and(|s| s.keep)
+            })
+            .collect();
+        self.forget_snoozes(&away);
+    }
+
     /// Forgets the snoozes of the threads in these rows, those no longer listed left out.
     fn forget_snoozes(&mut self, rows: &[usize]) {
         let threads: Vec<(String, String)> = rows
@@ -2751,7 +2906,7 @@ impl Nimbra {
         let quick = quick.or_else(|| self.take_quick_behind(&rows));
         // Undoing a snooze cancels it: before anything goes back, and all of them at once,
         // as their list is written each time.
-        self.forget_snoozes(&rows);
+        self.forget_put_away(&rows);
         // Sent back together too, a batch at a time (`gather`).
         let after = quick.as_ref().map(|q| q.over.clone()).unwrap_or_default();
         // Off the list as the open label came off: the action's steps put all of it back.
@@ -2852,7 +3007,7 @@ impl Nimbra {
             changes.push(change);
         }
         let rows: Vec<usize> = (listed..self.mails.len()).collect();
-        self.forget_snoozes(&rows);
+        self.forget_put_away(&rows);
         self.gather(cx, |this, cx| {
             let done = std::rc::Rc::new(super::mailbox::over().0);
             for &row in &rows {
@@ -3306,7 +3461,7 @@ pub(super) fn snooze_of<'a>(
         .find(|s| is_snooze_of(s, shown, account, id))
         .map(|s| {
             (
-                if s.no_reply { "bell" } else { "clock" },
+                if s.is_reminder() { "bell" } else { "clock" },
                 snooze_day(s.until_ms),
             )
         })
@@ -3332,7 +3487,7 @@ pub(super) fn snooze_day(until_ms: i64) -> SharedString {
 }
 
 // `wake` moved to the core, with the snoozes the iOS app keeps.
-pub(super) use nimbra_core::snooze::wake;
+pub(super) use nimbra_core::snooze::wake_item;
 
 /// A thread changed in a mailbox that is not listed any more (`Nimbra::undo_away`): the row
 /// as it was, and what was done to it.
@@ -3352,6 +3507,8 @@ pub(super) struct InPlace {
     pub(super) inbox: bool,
     /// The thread as it was, for when the list no longer has it.
     pub(super) mail: Mail,
+    /// The snooze it had before, which Undo sets again.
+    pub(super) before: Option<Snooze>,
 }
 
 /// The account a kept snooze is for: the one its row names, else the account whose list

@@ -3596,7 +3596,21 @@ impl SettingsWindow {
         // Opening at login needs macOS 13 on a Mac. Updating is on every Mac; on Windows only
         // for the installer's copy and a portable one, and on Linux for the copies that
         // update (`update::enabled`).
-        let mut rows = vec![tray_row, every_row, save_row];
+        let keeps = self.owner.read(cx).settings.snooze_keeps;
+        let snooze_row = self.toggle(
+            t,
+            setting!(
+                General,
+                "snooze-keeps",
+                "settings-snooze-keeps",
+                "settings-snooze-keeps-detail",
+                keywords = ["remind", "reminder"]
+            ),
+            keeps,
+            cx,
+            |n| n.settings.snooze_keeps = !n.settings.snooze_keeps,
+        );
+        let mut rows = vec![tray_row, every_row, save_row, snooze_row];
         if crate::system::can_open_at_login() {
             rows.insert(0, login_row);
         }

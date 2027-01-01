@@ -2309,7 +2309,7 @@ impl Nimbra {
             let title = self.title(view);
             // The Subscriptions page is over it: that one's row is lit.
             let selected = self.mailbox == view && !bar.subscriptions_open;
-            // Its count is its unread (not Drafts' or Scheduled's total). Spam keeps
+            // Its count is its unread (not Drafts', Scheduled's or Reminders' total). Spam keeps
             // its count but not the bold: unread there is almost always junk.
             let unread = count.is_some() && super::mailbox::in_split(view.base());
             let look: crate::glide::Look = {
@@ -2441,6 +2441,10 @@ impl Nimbra {
                     "clock-arrow-up",
                     crate::scheduled_box::count(self.waiting_listed(view.is_every()).len()),
                 );
+            }
+            // What waits there, every account's in both.
+            if view.base() == View::Reminders && !demo {
+                return ("bell", crate::scheduled_box::count(self.reminder_count()));
             }
             if view.is_every() && !matches!(view.base(), View::Done | View::Files) {
                 let (icon_name, _) = look_own(view.base());

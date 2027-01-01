@@ -1127,6 +1127,8 @@ settings-filter-does-move = nach { $name } verschieben
 settings-filter-does-trash = in den Papierkorb
 settings-attachment-reminder = Anhang-Erinnerung
 settings-attachment-reminder-detail = Fragt vor dem Senden nach, wenn die Nachricht einen Anhang erwähnt, aber keinen hat.
+settings-snooze-keeps = Zurückgestellte E-Mails im Posteingang lassen
+settings-snooze-keeps-detail = Das Menü „Zurückstellen“ öffnet mit „Im Posteingang lassen“ an: Die E-Mail bleibt, und du wirst zur gewählten Zeit erinnert.
 settings-compose-in-window = Neue Nachrichten und Antworten in einem neuen Fenster öffnen
 
 # Settings › Shortcuts: the list of quick actions, and what they are.

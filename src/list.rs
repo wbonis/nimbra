@@ -150,7 +150,7 @@ impl Nimbra {
         let back: std::collections::HashMap<_, _> = snoozed
             .map(|s| {
                 let whose = super::threads::owner_of(s, shown);
-                ((s.no_reply, whose, s.thread_id.as_str()), s.until_ms)
+                ((s.is_reminder(), whose, s.thread_id.as_str()), s.until_ms)
             })
             .collect();
         let relabel = |view: View, mail: &mut Mail| {
@@ -1662,6 +1662,7 @@ impl Nimbra {
                 m,
                 RowState {
                     snoozed: snoozed.as_ref().map(|(name, when)| (*name, when.clone())),
+                    kept: self.snooze_of(m).is_some_and(|s| s.keep && !s.no_reply),
                     scheduled_at,
                     saving,
                     draft: draft.is_some(),
@@ -5031,6 +5032,8 @@ pub(super) struct RowSpoken {
 struct RowState {
     /// Snoozed: the chip's icon (a bell for a reminder) and when it comes back.
     snoozed: Option<(&'static str, SharedString)>,
+    /// That is a reminder which comes whether or not someone replies.
+    kept: bool,
     /// A draft scheduled to send, when.
     scheduled_at: Option<i64>,
     /// Its draft being saved.
@@ -5125,7 +5128,9 @@ impl Nimbra {
         );
         if let Some((name, when)) = &state.snoozed {
             let when = when.to_string();
-            parts.push(if *name == "bell" {
+            parts.push(if state.kept {
+                t!("list-row-kept-a11y", when = when).to_string()
+            } else if *name == "bell" {
                 t!("list-row-reminder-a11y", when = when).to_string()
             } else {
                 t!("list-row-snoozed-a11y", when = when).to_string()
