@@ -977,6 +977,36 @@ fn a_note_colour_is_picked_with_the_arrow_keys() {
 }
 
 #[test]
+fn the_snooze_menu_opens_with_keep_in_inbox_on_once_settings_says_so() {
+    let work = server_with("me@work.example", "w1");
+    let mut app = gpui::TestAppContext::single();
+    let (_one, _, nimbra, cx) = launched_with(&mut app, std::slice::from_ref(&work));
+    let settings = open_settings(&nimbra, cx);
+    keys(settings, cx, "secondary-1");
+    assert_eq!(section(settings, cx), Tab::General.label());
+    press(settings, cx, "snooze-keeps", "space");
+    assert!(saved().snooze_keeps);
+    cx.update(|window, _| window.activate_window());
+    cx.run_until_parked();
+    let keeps = |cx: &mut gpui::VisualTestContext, away: bool| {
+        cx.update(|window, cx| {
+            nimbra.update(cx, |n, cx| {
+                match away {
+                    true => n.open_snooze_away(window, cx),
+                    false => n.open_snooze(None, window, cx),
+                }
+                assert!(n.snooze_window.is_some());
+                n.close_snooze_window(cx);
+                n.snooze_keep
+            })
+        })
+    };
+    assert!(keeps(cx, false));
+    // Dropped on Snoozed, a thread is put away all the same.
+    assert!(!keeps(cx, true));
+}
+
+#[test]
 fn with_the_attachment_reminder_off_a_message_that_mentions_one_is_sent() {
     let work = server_with("me@work.example", "w1");
     let mut app = gpui::TestAppContext::single();

@@ -418,7 +418,7 @@ impl Nimbra {
             }
             View::Snoozed => {
                 self.leave_sidebar(cx);
-                self.open_snooze(None, window, cx);
+                self.open_snooze_away(window, cx);
             }
             View::Label(index) => {
                 // Only within the mailbox they are in, as Move to offers. Under All inboxes,

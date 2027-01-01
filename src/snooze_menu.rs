@@ -1591,7 +1591,28 @@ impl Nimbra {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
-        self.open_snooze_in(at, Mode::List, Start::default(), window, cx);
+        // What waits in Snoozed or the Screener is not in the inbox to be kept there.
+        let away = self.mailbox.base() == View::Snoozed || self.in_screener();
+        let start = Start {
+            keep: self.settings.snooze_keeps && !away,
+            ..Start::default()
+        };
+        self.open_snooze_from(at, start, window, cx)
+    }
+
+    /// The same for threads dropped on Snoozed: put away, whatever Settings says.
+    pub(super) fn open_snooze_away(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        self.open_snooze_from(None, Start::default(), window, cx)
+    }
+
+    fn open_snooze_from(
+        &mut self,
+        at: Option<gpui::Point<gpui::Pixels>>,
+        start: Start,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        self.open_snooze_in(at, Mode::List, start, window, cx);
         if self.snooze_window.is_some() {
             self.move_icons(Act::Snooze, &self.targets(), cx);
         }
